@@ -148,7 +148,7 @@ export function AuthProvider({ children }) {
       refreshProfile,
       signIn: async (email, password) => {
         const result = await supabase.auth.signInWithPassword({ email, password })
-        if (!result.error) writeLoginAt(Date.now())
+        if (!result.error) writeLastActive(Date.now()) // entrou agora: o prazo de 30 dias começa daqui
         return result
       },
       signOut: () => supabase.auth.signOut(),
