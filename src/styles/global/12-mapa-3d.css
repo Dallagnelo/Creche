@@ -1,0 +1,28 @@
+/* =====================================================================
+   MAPA 3D (teste só adm): palco do jogo, analógico e botões de toque
+   ===================================================================== */
+.m3d-palco { position: relative; width: 100%; height: min(72vh, 640px); min-height: 360px; border: var(--panel-border); box-shadow: var(--panel-shadow); background: #9fd8f5; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.m3d-palco canvas { display: block; }
+/* tela cheia: cobre tudo, inclusive menu e barra de baixo */
+.m3d-palco.is-cheia { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100dvh; min-height: 0; border: 0; box-shadow: none; }
+
+.m3d-dica { position: absolute; left: 12px; top: 12px; padding: 6px 10px; background: rgb(6 11 20 / 0.6); color: #fff; font-size: 13px; pointer-events: none; }
+
+.m3d-botoes { position: absolute; display: flex; gap: 10px; }
+.m3d-botoes button { min-width: 48px; min-height: 48px; padding: 0 10px; font-size: 22px; line-height: 1; color: #fff; background: rgb(6 11 20 / 0.55); border: 2px solid rgb(255 255 255 / 0.7); cursor: pointer; touch-action: manipulation; }
+.m3d-botoes button:active { background: rgb(6 11 20 / 0.8); }
+.m3d-botoes-topo { top: 12px; right: 12px; }
+.m3d-botoes-acao { right: 16px; bottom: 16px; align-items: flex-end; }
+.m3d-botoes-acao .m3d-pular { min-width: 68px; min-height: 68px; border-radius: 50%; font-size: 28px; background: rgb(255 126 182 / 0.75); }
+
+/* analógico: só aparece em tela de toque ou estreita */
+.m3d-stick { display: none; position: absolute; left: 20px; bottom: 20px; width: 128px; height: 128px; border-radius: 50%; background: rgb(6 11 20 / 0.35); border: 2px solid rgb(255 255 255 / 0.6); touch-action: none; }
+.m3d-stick-pino { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgb(255 255 255 / 0.85); pointer-events: none; }
+
+@media (pointer: coarse), (max-width: 900px) {
+  .m3d-stick { display: block; }
+  .m3d-dica { display: none; }
+}
+@media (max-width: 700px) {
+  .m3d-palco { height: 64vh; min-height: 300px; }
+}
