@@ -1,24 +1,23 @@
 import { Suspense, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { INICIO, mover } from '../../lib/mapa3d/mapa'
 import Boneco from './Boneco'
 
 const VELOCIDADE = 5 // metros por segundo
 const GRAVIDADE = 22
 const PULO = 7.5
-// tela em pé (celular) vê menos dos lados: a câmera sobe e se afasta para as árvores taparem menos
-const CAM_DEITADA = { dist: 9, altura: 7.5 }
-const CAM_EM_PE = { dist: 11, altura: 11 }
 
 // O jogador: lê os controles, move o boneco (com colisão), pula e leva a câmera junto.
+// `mundo` diz como andar naquele mapa: { mover(x,z,nx,nz), inicio, camera: { deitada, emPe } }.
+// `combate` (opcional, na masmorra) cuida de bater, defender e apanhar; passo() devolve true quando
+// o boneco não pode andar (atacando, caído...).
 // A posição fica num ref (`estado`) para, no multijogador, ser enviada aos outros sem mexer aqui.
-export default function Jogador({ controles, estado, boneco }) {
+export default function Jogador({ controles, estado, boneco, mundo, combate }) {
   const corpo = useRef()
   const anim = useRef({ vel: 0, noAr: false, festa: false })
   const alvoCam = useRef(new THREE.Vector3())
   const { camera, size } = useThree()
-  if (!estado.current) estado.current = { x: INICIO.x, z: INICIO.z, y: 0, vy: 0, rot: Math.PI, yaw: 0 }
+  if (!estado.current) estado.current = { x: mundo.inicio.x, z: mundo.inicio.z, y: 0, vy: 0, rot: mundo.inicio.rot ?? Math.PI, yaw: 0 }
 
   useFrame((_, dtBruto) => {
     const dt = Math.min(dtBruto, 0.05) // aba voltando do fundo: não dá um salto gigante
@@ -29,10 +28,12 @@ export default function Jogador({ controles, estado, boneco }) {
     const yawAlvo = (c.giro * Math.PI) / 4
     e.yaw += (yawAlvo - e.yaw) * Math.min(1, dt * 8)
 
+    const travado = combate ? combate.passo(dt, e, c, anim.current, boneco) : false
+
     // direção relativa à câmera: "para cima" no controle = para longe da câmera
     let ix = c.x
     let iy = c.y
-    const forca = Math.min(1, Math.hypot(ix, iy))
+    const forca = travado ? 0 : Math.min(1, Math.hypot(ix, iy))
     if (forca > 0.08) {
       const n = Math.hypot(ix, iy)
       ix /= n
@@ -42,7 +43,7 @@ export default function Jogador({ controles, estado, boneco }) {
       const dx = ix * co - iy * s
       const dz = -ix * s - iy * co
       const passo = VELOCIDADE * forca * dt
-      ;[e.x, e.z] = mover(e.x, e.z, e.x + dx * passo, e.z + dz * passo)
+      ;[e.x, e.z] = mundo.mover(e.x, e.z, e.x + dx * passo, e.z + dz * passo)
       // gira o boneco para onde anda, pelo caminho mais curto
       const alvo = Math.atan2(dx, dz)
       let dif = alvo - e.rot
@@ -59,7 +60,7 @@ export default function Jogador({ controles, estado, boneco }) {
     c.festa = false
 
     // pulo simples
-    if (c.pular && e.y <= 0) e.vy = PULO
+    if (c.pular && e.y <= 0 && !travado) e.vy = PULO
     c.pular = false
     e.vy -= GRAVIDADE * dt
     e.y = Math.max(0, e.y + e.vy * dt)
@@ -72,7 +73,7 @@ export default function Jogador({ controles, estado, boneco }) {
     }
 
     // câmera atrás e acima, seguindo com um pequeno atraso (fica mais gostoso de ver)
-    const cam = size.width < size.height ? CAM_EM_PE : CAM_DEITADA
+    const cam = size.width < size.height ? mundo.camera.emPe : mundo.camera.deitada
     alvoCam.current.set(e.x + Math.sin(e.yaw) * cam.dist, cam.altura + e.y * 0.3, e.z + Math.cos(e.yaw) * cam.dist)
     camera.position.lerp(alvoCam.current, Math.min(1, dt * 5))
     camera.lookAt(e.x, 1.2 + e.y * 0.5, e.z)

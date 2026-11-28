@@ -29,7 +29,7 @@ const NATUREZA = [
 const CASAS = ['building-small-a', 'building-small-b', 'building-small-c', 'building-small-d']
 
 // Aventureiros KayKit: cada um vem segurando TODAS as armas do pack ao mesmo tempo e com 76 animações
-// (3,5 MB). Ficam só a arma de cada um e as animações que o mapa usa (cai para ~200 KB).
+// (3,5 MB). Ficam só a arma de cada um e as animações que o mapa usa (cai para ~500 KB).
 const AVENTUREIROS = {
   Barbarian: ['1H_Axe', 'Barbarian_Round_Shield'],
   Knight: ['1H_Sword', 'Badge_Shield'],
@@ -38,7 +38,11 @@ const AVENTUREIROS = {
   Rogue_Hooded: ['1H_Crossbow'],
 }
 const ARMAS = ['1H_Axe_Offhand', 'Barbarian_Round_Shield', '1H_Axe', '2H_Axe', 'Mug', '1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', '1H_Sword', '2H_Sword', 'Spellbook', 'Spellbook_open', '1H_Wand', '2H_Staff', 'Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Knife', 'Throwable']
-const ANIMACOES = ['Idle', 'Walking_A', 'Running_A', 'Jump_Idle', 'Cheer']
+// andar/pular/comemorar na ilha + bater, defender, apanhar e morrer na masmorra
+const ANIMACOES = [
+  'Idle', 'Walking_A', 'Running_A', 'Jump_Idle', 'Cheer',
+  '1H_Melee_Attack_Chop', 'Dualwield_Melee_Attack_Stab', '1H_Ranged_Shoot', 'Spellcast_Shoot', 'Blocking', 'Hit_A', 'Death_A',
+]
 
 const [natureDir, cityDir, platDir, kayDir] = process.argv.slice(2)
 if (!kayDir) {

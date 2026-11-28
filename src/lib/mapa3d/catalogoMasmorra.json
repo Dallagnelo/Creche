@@ -1,5 +1,14 @@
 {
   "masmorra": {
+    "interativos": [
+      "chest",
+      "chest_gold",
+      "floor_tile_big_spikes",
+      "wall_doorway",
+      "wall_doorway_Tsplit",
+      "wall_doorway_scaffold",
+      "wall_doorway_sides"
+    ],
     "estrutura": [
       "barrier",
       "barrier_colum_half",
@@ -66,8 +75,6 @@
       "wall_corner_small",
       "wall_cracked",
       "wall_crossing",
-      "wall_doorway_Tsplit",
-      "wall_doorway_sides",
       "wall_endcap",
       "wall_gated",
       "wall_half",

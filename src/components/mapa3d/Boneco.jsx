@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { clone as cloneComOssos } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import ArmaNoOsso from './ArmaNoOsso'
 import { useGlb } from './useModelos'
 
-// Um boneco animado (parado, andando, correndo, pulando e comemorando).
-// `tipo` vem de lib/mapa3d/bonecos.js. Não sabe andar sozinho: quem o controla diz em `anim`
-// a velocidade, se está no ar e se está comemorando. Assim o mesmo boneco serve para o jogador
-// e, no futuro, para os outros (até 10 no multijogador).
+// Animações que tocam uma vez só e param no último quadro (morrer fica caído)
+const UMA_VEZ = new Set(['ataque', 'apanhar', 'morrer', 'acordar'])
+
+// Um boneco animado. `tipo` traz o arquivo, a escala, os nomes das animações e as armas.
+// Não sabe andar sozinho: quem o controla escreve em `anim.current`:
+//   vel (m/s), noAr, festa, e `acao` + `acaoId` para forçar uma animação (bater, apanhar, morrer...).
+// Assim o mesmo boneco serve para o jogador, para os esqueletos e, no futuro, para os outros jogadores.
 export default function Boneco({ tipo, anim }) {
   const gltf = useGlb(tipo.url)
   // SkeletonUtils: cada boneco precisa do próprio esqueleto para animar separado
@@ -30,17 +34,24 @@ export default function Boneco({ tipo, anim }) {
     return a
   }, [gltf, mixer, tipo])
   const atual = useRef(null)
+  const ultimoId = useRef(-1)
 
   useEffect(() => () => mixer.stopAllAction(), [mixer])
 
   useFrame((_, dt) => {
     const st = anim?.current ?? {}
     const vel = st.vel ?? 0
-    const nome = st.noAr ? 'pulo' : vel > 3.2 ? 'correr' : vel > 0.1 ? 'andar' : st.festa ? 'festa' : 'parado'
-    const nova = acoes[nome]
-    if (nova && atual.current !== nova) {
+    const base = st.noAr ? 'pulo' : vel > 3.2 ? 'correr' : vel > 0.1 ? 'andar' : st.defendendo ? 'defender' : st.festa ? 'festa' : 'parado'
+    const nome = st.acao && acoes[st.acao] ? st.acao : base
+    const nova = acoes[nome] ?? acoes.parado
+    const repetir = st.acao && st.acaoId !== ultimoId.current
+    if (nova && (atual.current !== nova || repetir)) {
+      if (st.acao) ultimoId.current = st.acaoId
+      const umaVez = UMA_VEZ.has(nome)
+      nova.setLoop(umaVez ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
+      nova.clampWhenFinished = umaVez
       nova.reset().play()
-      if (atual.current) atual.current.crossFadeTo(nova, 0.18, false)
+      if (atual.current && atual.current !== nova) atual.current.crossFadeTo(nova, 0.12, false)
       atual.current = nova
     }
     // passo acompanha a velocidade (analógico pela metade = anda mais devagar)
@@ -48,5 +59,13 @@ export default function Boneco({ tipo, anim }) {
     mixer.update(dt)
   })
 
-  return <primitive object={modelo} scale={tipo.escala} />
+  return (
+    <primitive object={modelo} scale={tipo.escala}>
+      {tipo.armas?.map((a) => (
+        <Suspense key={a.url + a.osso} fallback={null}>
+          <ArmaNoOsso modelo={modelo} url={a.url} osso={a.osso} />
+        </Suspense>
+      ))}
+    </primitive>
+  )
 }

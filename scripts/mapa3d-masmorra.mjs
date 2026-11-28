@@ -9,6 +9,7 @@
 //
 // Saída:
 //   public/mapa3d/masmorra/<grupo>.glb   peças da masmorra juntadas por assunto (cada peça é o nó "M_<nome>"),
+//                                        e "interativos" tem as peças com parte que mexe (chest_lid, wall_doorway_door, spikes),
 //                                        para baixar só o grupo que o mapa usar
 //   public/mapa3d/esqueletos/<nome>.glb  os 4 esqueletos, animados (só as animações da lista abaixo)
 //   public/mapa3d/esqueletos/armas/<nome>.glb  armas soltas dos esqueletos (para pôr na mão pelo osso "handslot")
@@ -19,6 +20,8 @@ import { gravar, io, juntar, soAnimacoes } from './mapa3d/comum.mjs'
 
 // grupo de cada peça pelo começo do nome
 const GRUPOS = [
+  // peças com parte que mexe (tampa do baú, porta, espinhos): o código anima essa parte pelo nome
+  ['interativos', /^(chest|floor_tile_big_spikes|wall_doorway)/],
   ['estrutura', /^(wall|floor|stairs|pillar|column|barrier|rubble)/],
   ['bandeiras', /^banner/],
   ['moveis', /^(table|chair|stool|bed|shelf|shelves|barrel|keg|box|crates|trunk|chest)/],
@@ -45,13 +48,14 @@ const catalogo = { masmorra: {}, esqueletos: [], armasEsqueletos: [], animacoesE
 // Masmorra: separa por grupo e junta cada grupo num arquivo (a textura é uma só para todos)
 const pecas = fs
   .readdirSync(dungeonDir)
-  .filter((f) => f.endsWith('.gltf.glb'))
-  .map((f) => f.replace('.gltf.glb', ''))
+  .filter((f) => f.endsWith('.glb'))
+  .map((f) => f.replace(/(\.gltf)?\.glb$/, ''))
   .sort()
 for (const [grupo, regra] of GRUPOS) {
   const doGrupo = pecas.filter((p) => regra.test(p) && !Object.values(catalogo.masmorra).flat().includes(p))
   catalogo.masmorra[grupo] = doGrupo
-  const doc = await juntar(doGrupo.map((p) => [p, path.join(dungeonDir, `${p}.gltf.glb`)]))
+  const arquivo = (p) => path.join(dungeonDir, fs.existsSync(path.join(dungeonDir, `${p}.gltf.glb`)) ? `${p}.gltf.glb` : `${p}.glb`)
+  const doc = await juntar(doGrupo.map((p) => [p, arquivo(p)]))
   await gravar(doc, path.join(saida, 'masmorra', `${grupo}.glb`))
 }
 

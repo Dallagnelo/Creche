@@ -1,9 +1,12 @@
 import { Suspense, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { INICIO } from '../../lib/mapa3d/mapa'
+import { INICIO, mover } from '../../lib/mapa3d/mapa'
 import Cenario from './Cenario'
 import Jogador from './Jogador'
 import Terreno from './Terreno'
+
+// tela em pé (celular) vê menos dos lados: a câmera sobe e se afasta para as árvores taparem menos
+const MUNDO_ILHA = { mover, inicio: INICIO, camera: { deitada: { dist: 9, altura: 7.5 }, emPe: { dist: 11, altura: 11 } } }
 
 // Cena 3D: céu, luzes, chão, cenário e o jogador. O <Canvas> do React Three Fiber cuida do loop.
 export default function Mapa3dCena({ controles, boneco }) {
@@ -32,7 +35,7 @@ export default function Mapa3dCena({ controles, boneco }) {
       {/* enquanto os modelos baixam, aparece só a ilha; depois entram o cenário e o boneco */}
       <Suspense fallback={null}>
         <Cenario />
-        <Jogador controles={controles} estado={estado} boneco={boneco} />
+        <Jogador controles={controles} estado={estado} boneco={boneco} mundo={MUNDO_ILHA} />
       </Suspense>
     </Canvas>
   )
