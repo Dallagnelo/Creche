@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-// Junta teclado (WASD / setas, espaço pula, Q/E giram a câmera) e o controle de toque num ref só.
+// Junta teclado (WASD / setas, espaço pula, Q/E giram a câmera, C comemora) e o toque num ref só.
 // É um ref (e não estado) porque o jogo lê isso 60 vezes por segundo sem redesenhar o React.
 export default function useControles() {
-  const ref = useRef({ x: 0, y: 0, toque: null, teclas: new Set(), pular: false, giro: 0 })
+  const ref = useRef({ x: 0, y: 0, toque: null, teclas: new Set(), pular: false, festa: false, giro: 0 })
 
   useEffect(() => {
     const c = ref.current
@@ -23,7 +23,8 @@ export default function useControles() {
       } else if (e.code === 'Space') {
         c.pular = true
         e.preventDefault()
-      } else if (e.code === 'KeyQ') c.giro += 1
+      } else if (e.code === 'KeyC') c.festa = true
+      else if (e.code === 'KeyQ') c.giro += 1
       else if (e.code === 'KeyE') c.giro -= 1
     }
     const sobe = (e) => {

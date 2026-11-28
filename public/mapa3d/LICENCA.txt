@@ -1,7 +1,12 @@
-Modelos 3D deste diretório (cenario.glb e boneco.glb)
+Modelos 3D deste diretório
 
-Feitos por Kenney (www.kenney.nl), pacotes Nature Kit 2.1, Starter Kit City Builder
-e Starter Kit 3D Platformer. Licença: Creative Commons Zero (CC0)
+cenario.glb e boneco.glb: feitos por Kenney (www.kenney.nl), pacotes Nature Kit 2.1,
+Starter Kit City Builder e Starter Kit 3D Platformer.
+
+bonecos/*.glb: KayKit Adventurers Character Pack 1.0, feito por Kay Lousberg
+(www.kaylousberg.com, kaylousberg.itch.io/kaykit-adventurers).
+
+Licença de todos: Creative Commons Zero (CC0)
 http://creativecommons.org/publicdomain/zero/1.0/
 
-Os arquivos foram juntados e comprimidos por scripts/mapa3d-modelos.mjs.
+Os arquivos foram juntados, enxugados e comprimidos por scripts/mapa3d-modelos.mjs.

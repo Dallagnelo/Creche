@@ -4,13 +4,15 @@
 //   - Nature Kit 2.1 (kenney.nl/assets/nature-kit): pasta "Models/GLTF format"
 //   - Starter Kit City Builder (github.com/KenneyNL/Starter-Kit-City-Builder): pasta "models" (casas)
 //   - Starter Kit 3D Platformer (github.com/KenneyNL/Starter-Kit-3D-Platformer): pasta "models" (boneco)
+//   - KayKit Adventurers 1.0 de Kay Lousberg (github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0,
+//     o mesmo da itch.io/kaykit-adventurers): pasta "addons/kaykit_character_pack_adventures/Characters/gltf"
 //
 // Como rodar (as ferramentas não ficam no package.json para não pesar a instalação):
 //   npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4
-//   node scripts/mapa3d-modelos.mjs <natureKit> <cityBuilder> <platformer>
+//   node scripts/mapa3d-modelos.mjs <natureKit> <cityBuilder> <platformer> <kaykit>
 //
 // Saída em public/mapa3d/: cenario.glb (natureza + casas, num arquivo só; cada modelo é o nó "M_<nome>")
-// e boneco.glb (com as animações idle, walk e jump).
+// e boneco.glb (com as animações idle, walk e jump); bonecos/<nome>.glb são os aventureiros da KayKit.
 // Saem só "quantizados" (números menores), sem meshopt/draco: assim o site não precisa de WebAssembly,
 // que a política de segurança (CSP do vercel.json) bloqueia. Com o gzip da Vercel ficam ~70 KB + 15 KB.
 import { NodeIO } from '@gltf-transform/core'
@@ -27,9 +29,21 @@ const NATUREZA = [
 ]
 const CASAS = ['building-small-a', 'building-small-b', 'building-small-c', 'building-small-d']
 
-const [natureDir, cityDir, platDir] = process.argv.slice(2)
-if (!platDir) {
-  console.error('uso: node scripts/mapa3d-modelos.mjs <natureKit> <cityBuilder> <platformer>')
+// Aventureiros KayKit: cada um vem segurando TODAS as armas do pack ao mesmo tempo e com 76 animações
+// (3,5 MB). Ficam só a arma de cada um e as animações que o mapa usa (cai para ~200 KB).
+const AVENTUREIROS = {
+  Barbarian: ['1H_Axe', 'Barbarian_Round_Shield'],
+  Knight: ['1H_Sword', 'Badge_Shield'],
+  Mage: ['1H_Wand'],
+  Rogue: ['Knife', 'Knife_Offhand'],
+  Rogue_Hooded: ['1H_Crossbow'],
+}
+const ARMAS = ['1H_Axe_Offhand', 'Barbarian_Round_Shield', '1H_Axe', '2H_Axe', 'Mug', '1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', '1H_Sword', '2H_Sword', 'Spellbook', 'Spellbook_open', '1H_Wand', '2H_Staff', 'Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Knife', 'Throwable']
+const ANIMACOES = ['Idle', 'Walking_A', 'Running_A', 'Jump_Idle', 'Cheer']
+
+const [natureDir, cityDir, platDir, kayDir] = process.argv.slice(2)
+if (!kayDir) {
+  console.error('uso: node scripts/mapa3d-modelos.mjs <natureKit> <cityBuilder> <platformer> <kaykit>')
   process.exit(1)
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -72,8 +86,8 @@ function arrumaMateriais(doc) {
   for (const e of doc.getRoot().listExtensionsUsed()) if (e instanceof KHRMaterialsUnlit) e.dispose()
 }
 
-async function finaliza(doc, nome) {
-  arrumaMateriais(doc)
+async function finaliza(doc, nome, materiais = true) {
+  if (materiais) arrumaMateriais(doc)
   await doc.transform(unpartition(), dedup(), weld(), prune(), quantize())
   await io.write(path.join(saida, nome), doc)
   console.log('ok', nome)
@@ -85,3 +99,18 @@ const cenario = await juntar([
 ])
 await finaliza(cenario, 'cenario.glb')
 await finaliza(await io.read(path.join(platDir, 'character.glb')), 'boneco.glb')
+
+for (const [nome, manter] of Object.entries(AVENTUREIROS)) {
+  const doc = await io.read(path.join(kayDir, `${nome}.glb`))
+  for (const n of doc.getRoot().listNodes()) if (ARMAS.includes(n.getName()) && !manter.includes(n.getName())) n.dispose()
+  for (const a of doc.getRoot().listAnimations()) {
+    if (ANIMACOES.includes(a.getName())) continue
+    // apaga as partes também: sem isso os dados da animação continuam no arquivo.
+    // Os dados (accessors) em si ficam para o prune(), porque alguns são divididos com as que ficam.
+    for (const s of a.listSamplers()) s.dispose()
+    for (const c of a.listChannels()) c.dispose()
+    a.dispose()
+  }
+  // os materiais da KayKit já vêm certos (textura, sem metal): não mexe
+  await finaliza(doc, `bonecos/${nome.toLowerCase()}.glb`, false)
+}

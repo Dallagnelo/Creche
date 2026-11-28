@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { INICIO, mover } from '../../lib/mapa3d/mapa'
@@ -13,9 +13,9 @@ const CAM_EM_PE = { dist: 11, altura: 11 }
 
 // O jogador: lê os controles, move o boneco (com colisão), pula e leva a câmera junto.
 // A posição fica num ref (`estado`) para, no multijogador, ser enviada aos outros sem mexer aqui.
-export default function Jogador({ controles, estado }) {
+export default function Jogador({ controles, estado, boneco }) {
   const corpo = useRef()
-  const anim = useRef({ vel: 0, noAr: false })
+  const anim = useRef({ vel: 0, noAr: false, festa: false })
   const alvoCam = useRef(new THREE.Vector3())
   const { camera, size } = useThree()
   if (!estado.current) estado.current = { x: INICIO.x, z: INICIO.z, y: 0, vy: 0, rot: Math.PI, yaw: 0 }
@@ -49,9 +49,14 @@ export default function Jogador({ controles, estado }) {
       dif = Math.atan2(Math.sin(dif), Math.cos(dif))
       e.rot += dif * Math.min(1, dt * 12)
       anim.current.vel = VELOCIDADE * forca
+      anim.current.festa = false
     } else {
       anim.current.vel = 0
     }
+
+    // comemorar (tecla C ou botão): fica comemorando até andar
+    if (c.festa) anim.current.festa = true
+    c.festa = false
 
     // pulo simples
     if (c.pular && e.y <= 0) e.vy = PULO
@@ -73,5 +78,12 @@ export default function Jogador({ controles, estado }) {
     camera.lookAt(e.x, 1.2 + e.y * 0.5, e.z)
   })
 
-  return <Boneco ref={corpo} anim={anim} />
+  // trocar de boneco só recarrega o boneco (key): a posição e a câmera continuam
+  return (
+    <group ref={corpo}>
+      <Suspense fallback={null}>
+        <Boneco key={boneco.id} tipo={boneco} anim={anim} />
+      </Suspense>
+    </group>
+  )
 }
