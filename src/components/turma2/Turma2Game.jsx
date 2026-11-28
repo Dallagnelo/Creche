@@ -39,6 +39,7 @@ import { loadImage } from './game/gameHelpers'
 import { useGameEngine } from './game/useGameEngine'
 import { useGameCinema } from './game/useGameCinema'
 import { makeActivities } from './game/activities'
+import { TILT_MAPS, loadTiltPref, saveTiltPref } from './game/tiltCamera'
 
 // Turma 2.0 (teste): as salas prontas do museu do LimeZu, desenhadas só com os sprites do pacote.
 // Camadas: chão e paredes → objetos atrás do boneco → boneco → objetos na frente dele
@@ -79,6 +80,8 @@ export default function Turma2Game({ extraRows = null, startCode = null, charact
   const [compiled, setCompiled] = useState({}) // mapas do editor já montados para o jogo
   const arriveRef = useRef(null) // ao passar por uma porta: onde o boneco aparece no outro lugar
   const [showGrid, setShowGrid] = useState(false)
+  // visão 2.5D (teste, só admin e só na Enseada): a câmera inclina e o chão ganha profundidade
+  const [tilt, setTilt] = useState(loadTiltPref)
   const [ready, setReady] = useState(false)
   const [talk, setTalk] = useState(null) // com quem está conversando (aparece a caixa de conversa)
   const [toast, setToast] = useState(null) // aviso de item pego
@@ -310,6 +313,8 @@ export default function Turma2Game({ extraRows = null, startCode = null, charact
   const canvasRef = useRef(null)
   const gridRef = useRef(showGrid)
   gridRef.current = showGrid
+  const tiltRef = useRef(tilt)
+  tiltRef.current = tilt
   const builtin = DATA.rooms.find((r) => r.code === code)
   const room = builtin ?? compiled[code] ?? null
 
@@ -341,7 +346,7 @@ export default function Turma2Game({ extraRows = null, startCode = null, charact
     setTalk(null)
   }, [room])
 
-  useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, arriveRef, useItemRef, saveRef, heroRef, charRef, worldRef, hudRef, libRef, skillsRef, fxRef, liveMeRef, setYtVideo, setSeated, cineRef, setTelaoOpen, socialRef, jobRef, setCode, gridRef })
+  useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, arriveRef, useItemRef, saveRef, heroRef, charRef, worldRef, hudRef, libRef, skillsRef, fxRef, liveMeRef, setYtVideo, setSeated, cineRef, setTelaoOpen, socialRef, jobRef, setCode, gridRef, tiltRef })
 
   const { telaoRect, getCinemaPeople, cinemaSay, cineApi } = useGameCinema({ cineRef, worldRef, uid, profile, heroRef, boxRef, room, socialRef })
   // o jogo vai até o fim da tela (mede onde ele começa na página; o CSS usa --t2-top)
@@ -428,6 +433,15 @@ export default function Turma2Game({ extraRows = null, startCode = null, charact
             outdoor={!!room.outdoor}
             grid={showGrid}
             onGrid={setShowGrid}
+            tilt={tilt}
+            onTilt={
+              isAdmin && TILT_MAPS.has(code)
+                ? (on) => {
+                    setTilt(on)
+                    saveTiltPref(on)
+                  }
+                : null
+            }
             talk={talk}
             save={save}
             toast={toast}

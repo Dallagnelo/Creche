@@ -7,7 +7,7 @@ import { ENERGY_MAX } from '../../../lib/turma2/economy'
 
 // Peças pequenas da interface do jogo: botões, rosto, ícone de item, barras, janelas, conversa, relógio e energia.
 /** botão da folha do pacote: cell = [coluna, fileira] na grade de ícones; icon = ícone solto sobre o botão vazio */
-export function UiButton({ cell, icon, label, onClick, pressed, hotkey, className = '' }) {
+export function UiButton({ cell, icon, text, label, onClick, pressed, hotkey, className = '' }) {
   const [c, r] = cell ?? [3, -1]
   return (
     <button
@@ -20,6 +20,7 @@ export function UiButton({ cell, icon, label, onClick, pressed, hotkey, classNam
       title={hotkey ? `${label} (${hotkey})` : label}
     >
       {icon && <img src={`${HUD}${icon}.png`} alt="" />}
+      {text && <span className="t2h-btn-text" aria-hidden="true">{text}</span>}
     </button>
   )
 }

@@ -15,10 +15,12 @@ import { joinMapLive } from '../../../services/turma2Live'
 import { bonus } from '../../../lib/turma2/skills'
 import { perk } from '../../../lib/turma2/rpg'
 import { drawFrame } from './drawFrame'
+import { fitZoom, screenToWorld, followCamera } from './gameCamera'
+import { makeTiltCam, TILT_MAPS } from './tiltCamera'
 
 // O "motor" do jogo: monta o mapa, lê teclado/toque, move gente e bichos, fala com os outros jogadores
 // e chama o desenho a cada quadro. Roda de novo sempre que o mapa (room) muda.
-export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, arriveRef, useItemRef, saveRef, heroRef, charRef, worldRef, hudRef, libRef, skillsRef, fxRef, liveMeRef, setYtVideo, setSeated, cineRef, setTelaoOpen, socialRef, jobRef, setCode, gridRef }) {
+export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, arriveRef, useItemRef, saveRef, heroRef, charRef, worldRef, hudRef, libRef, skillsRef, fxRef, liveMeRef, setYtVideo, setSeated, cineRef, setTelaoOpen, socialRef, jobRef, setCode, gridRef, tiltRef }) {
   useEffect(() => {
     if (!room) return undefined
     let alive = true
@@ -47,37 +49,13 @@ export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, a
     let run = false // Shift: correr
     const hover = { x: 0, y: 0, at: 0 } // quadradinho embaixo do mouse (e quando mexeu)
 
-    const resize = () => {
-      const rect = box.getBoundingClientRect()
-      const dpr = window.devicePixelRatio || 1
-      canvas.width = Math.round(rect.width * dpr)
-      canvas.height = Math.round(rect.height * dpr)
-      canvas.style.width = `${rect.width}px`
-      canvas.style.height = `${rect.height}px`
-      // zoom inteiro (pixel art sem borrar) e fixo (o jogador não muda): no computador uns 30 quadradinhos
-      // de largura, tanto em tela cheia (1920x1080: 30 x 17) quanto dentro da página (uns 31 x 14);
-      // no celular uns 20 de largura
-      const wide = rect.width >= 700
-      const base = (cols, rows) => Math.max(1, Math.floor(Math.min(canvas.width / (cols * T), canvas.height / (rows * T))))
-      // dentro de casa vale o mesmo zoom de lá fora (antes era quase o dobro e o boneco ficava enorme e borrado);
-      // as salas são grandes (36 x 22) para ainda encherem a tela
-      const auto = wide ? base(30, 13) : base(20, 11)
-      // mapa grande: nunca afasta a ponto de aparecer o fundo em volta (a faixa escura do lado);
-      // casa pequena, que não enche a tela nem bem perto, continua no meio
-      const cover = Math.ceil(Math.max(canvas.width / room.w, canvas.height / room.h))
-      // (só lá fora: dentro de casa a sala inteira aparece, com o escuro em volta)
-      view.min = cover <= (room.outdoor ? 8 : 12) ? cover : 1
-      view.zoom = Math.max(view.min, Math.min(8, auto))
-    }
+    const resize = () => fitZoom(view, canvas, box, room)
     const observer = new ResizeObserver(resize)
     observer.observe(box)
     resize()
 
-    const toWorld = (event) => {
-      const rect = canvas.getBoundingClientRect()
-      const dpr = canvas.width / rect.width
-      return [((event.clientX - rect.left) * dpr - view.ox) / view.zoom, ((event.clientY - rect.top) * dpr - view.oy) / view.zoom]
-    }
+    let cam = null // câmera inclinada do quadro (só na visão 2.5D)
+    const toWorld = (event) => screenToWorld(event, canvas, view, cam)
     const near = (tx, ty) => Math.abs(tx - me.x) <= REACH && Math.abs(ty - me.y) <= REACH
     /** o quadradinho alvo: o do mouse (se estiver perto e mexeu há pouco) ou o da frente */
     const target = () => {
@@ -822,19 +800,9 @@ export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, a
       const isNight = light.mode === 'noite' && room.outdoor
       hudRef.current.act(!leaving ? findAct(isNight) : null)
 
-      // câmera: segue o boneco sem sair da sala (sala menor que a tela fica no meio)
       const z = view.zoom
-      const fit = (screen, size, focus) => (size * z <= screen ? Math.round((screen - size * z) / 2) : Math.round(Math.min(0, Math.max(screen - size * z, screen / 2 - focus * z))))
-      // a câmera vai atrás do boneco com suavidade (sem tremer), como no Stardew
-      if (view.cx === null) {
-        view.cx = me.px
-        view.cy = me.py - 8
-      }
-      const follow = Math.min(1, dt * 7)
-      view.cx += (me.px - view.cx) * follow
-      view.cy += (me.py - 8 - view.cy) * follow
-      view.ox = fit(canvas.width, room.w, view.cx)
-      view.oy = fit(canvas.height, room.h, view.cy)
+      followCamera(view, me, dt, canvas, room)
+      cam = tiltRef.current && TILT_MAPS.has(room.code) ? makeTiltCam(canvas, view, room) : null
       if (room.telao) {
         // onde a tela do cinema está agora (em % do palco do jogo): o vídeo acompanha a câmera
         const [sx, sy, sw, sh] = room.telao
@@ -845,7 +813,7 @@ export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, a
         box.style.setProperty('--t2-sh', pct(sh * view.zoom, canvas.height))
       }
 
-      drawFrame({ ctx, canvas, heroRef, floor, objs, z, view, now, room, cine, sea, waters, clock, saveRef, tiles, hortaSet, me, cars, dt, boats, isNight, ghostAway, patrols, npcs, peers, items, gateAnim, gatePairs, gateOpen, fenceImg, atl, sheets, coin, libRef, sprinklerImg, cropsAtlas, skillsRef, cropImg, TOOL_TIME, drawTool, swing, jobRef, fishT, swingTool, useT, reel, heldTool, walking, charRef, light, shade, signsAtlas, target, effects, broken, shopIcon, drawBubble, fade, gridRef })
+      drawFrame({ cam, ctx, canvas, heroRef, floor, objs, z, view, now, room, cine, sea, waters, clock, saveRef, tiles, hortaSet, me, cars, dt, boats, isNight, ghostAway, patrols, npcs, peers, items, gateAnim, gatePairs, gateOpen, fenceImg, atl, sheets, coin, libRef, sprinklerImg, cropsAtlas, skillsRef, cropImg, TOOL_TIME, drawTool, swing, jobRef, fishT, swingTool, useT, reel, heldTool, walking, charRef, light, shade, signsAtlas, target, effects, broken, shopIcon, drawBubble, fade, gridRef })
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)

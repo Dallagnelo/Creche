@@ -26,7 +26,7 @@ const fmtTime = (ms) => {
 
 // skillsCfg: as habilidades (lib/turma2/skills.js); act: o que dá para fazer onde o boneco está (E faz);
 // job: a atividade aberta (minijogo, loja…); notes: avisos de XP e de nível novo
-export default function Turma2Hud({ stageRef, lib, name, character, mapName, maps, code, onPickMap, outdoor, sky, onSky, grid, onGrid, talk, save, toast, onDrop, onSave, onResetSave, config = HUD_DEFAULT, preview = false, skillsCfg = null, act = null, onAct = null, job = null, onJobResult = null, onJobClose = null, notes = [], onWear = null, chat = [], onSay = null, onEmote = null, people = [] }) {
+export default function Turma2Hud({ stageRef, lib, name, character, mapName, maps, code, onPickMap, outdoor, sky, onSky, grid, onGrid, tilt = false, onTilt = null, talk, save, toast, onDrop, onSave, onResetSave, config = HUD_DEFAULT, preview = false, skillsCfg = null, act = null, onAct = null, job = null, onJobResult = null, onJobClose = null, notes = [], onWear = null, chat = [], onSay = null, onEmote = null, people = [] }) {
   const cfg = normalizeHud(config)
   const [panel, setPanel] = useState(null) // mochila | mapas | ajuda
   const [pick, setPick] = useState(null) // item escolhido na mochila
@@ -129,6 +129,7 @@ export default function Turma2Hud({ stageRef, lib, name, character, mapName, map
       else if (k === 'm') open('mapas')
       else if (k === 'h' || k === '?') open('ajuda')
       else if (k === 'g') onGrid(!grid)
+      else if (k === 'v' && onTilt) onTilt(!tilt)
       else if (k === 'f') toggleFull()
       else if (k === 'k' && skillsCfg) open('habilidades')
       else if (k === 'e' && act && !act.off && onAct && !panel) {
@@ -203,6 +204,7 @@ export default function Turma2Hud({ stageRef, lib, name, character, mapName, map
         {cfg.botoes.amigos && <UiButton icon="i_coracao" label="Amigos" hotkey="O" pressed={panel === 'amigos'} onClick={() => open('amigos')} />}
         {cfg.botoes.mapas && <UiButton cell={[6, 0]} label="Mapas" hotkey="M" pressed={panel === 'mapas'} onClick={() => open('mapas')} />}
         {cfg.botoes.grade && <UiButton cell={[2, 0]} className="t2h-only-pc" label="Onde dá para andar" hotkey="G" pressed={grid} onClick={() => onGrid(!grid)} />}
+        {onTilt && <UiButton text="2.5D" className="t2h-tilt" label={tilt ? 'Voltar para a visão de cima' : 'Visão 2.5D (teste)'} hotkey="V" pressed={tilt} onClick={() => onTilt(!tilt)} />}
         {cfg.botoes.tela && <UiButton icon="i_cheia" label={full ? 'Sair da tela cheia' : 'Tela cheia'} hotkey="F" pressed={full} onClick={toggleFull} />}
         {cfg.botoes.ajuda && <UiButton cell={[1, 3]} label="Ajuda" hotkey="H" pressed={panel === 'ajuda'} onClick={() => open('ajuda')} />}
       </div>
