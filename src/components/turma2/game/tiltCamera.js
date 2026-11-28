@@ -5,7 +5,7 @@ import { T } from './gameHelpers'
 // uma placa virada para a câmera, no tamanho da distância. A arte é a mesma dos pacotes; só muda a câmera.
 // Conta usada: o chão gira em volta da linha do meio por ANG e a câmera fica a DIST alturas de tela dele.
 export const TILT = { ang: 0.72, dist: 1.6, focoY: 0.6 }
-export const TILT_MAPS = new Set(['enseada'])
+export const TILT_MAPS = new Set() // era a Enseada (mapa apagado em 2026-11-28); ponha o código do mapa aqui para testar
 const KEY = 't2-visao-25d'
 
 /** a escolha do jogador fica guardada só neste navegador (se der) */

@@ -120,10 +120,10 @@ def people(E):
          'nome': 'Carteira Ana', 'fala': 'O correio tem entregas para fazer. Pega uma ali na porta! As casas da Vila dos Ipês sempre recebem cartas.',
          'falaAmigo': 'Você é o entregador mais rápido da cidade!', 'gosta': ['cafe', 'laranja'], 'odeia': ['lixo'], 'modo': 'passeia', 'raio': 3},
         {'id': 'n6', 'x': 6, 'y': SW_S[0], 'c': {'corpo': 'body_04', 'olhos': 'eyes_06', 'cabelo': 'hairstyle_27_02', 'roupa': 'outfit_11_04'},
-         'nome': 'Léo', 'fala': 'Esperando o ônibus... Para a praia da Enseada é a pé: a estrada de terra sai da rotatória, no fim da avenida!',
+         'nome': 'Léo', 'fala': 'Esperando o ônibus... A estrada de terra depois da rotatória vai dar na praia, mas está fechada por enquanto.',
          'falaAmigo': 'Um dia a gente pega esse ônibus junto até o Centro!', 'gosta': ['tucunare', 'banana'], 'odeia': ['rabanete'], 'modo': 'celular', 'dir': 'down'},
         {'id': 'n7', 'x': 36, 'y': LANE[0], 'c': {'corpo': 'body_06', 'olhos': 'eyes_07', 'cabelo': 'hairstyle_05_01', 'roupa': 'outfit_14_02'},
-         'nome': 'Dona Ivone', 'fala': 'Moro aqui na Vila dos Ipês faz trinta anos. O estacionamento é o fim da rua: dali em diante só a pé, pela trilha do bosque.',
+         'nome': 'Dona Ivone', 'fala': 'Moro aqui na Vila dos Ipês faz trinta anos. O estacionamento é o fim da rua: a trilha do bosque começa ali, mas a cancela ainda está fechada.',
          'falaAmigo': 'Plantei um ipê para cada neto. Um dia planto um para você!', 'gosta': ['laranja', 'morango'], 'odeia': ['lixo'],
          'modo': 'passeia', 'raio': 3, 'rotina': [[7, 47, LANE[0]], [11, 10, 36], [15, 47, LANE[0]], [19, 47, LANE[0] - 1, 1]]},
     ]

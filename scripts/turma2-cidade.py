@@ -4,11 +4,12 @@ Uso: python scripts/turma2-cidade.py   (depois do turma2-pes.py; os interiores f
 Grava em src/lib/turma2/defaultMaps.json (dá para abrir e mexer no editor de mapas).
 
 Como a cidade é montada (cada rua começa e termina em algum lugar):
-- Avenida das Flores (leste-oeste, mão dupla): chega do Centro pela borda oeste e termina numa ROTATÓRIA
+- Avenida das Flores (leste-oeste, mão dupla): vem de fora pela borda oeste e termina numa ROTATÓRIA
   no leste. Os carros vão pela faixa de baixo, dão a volta no canteiro e voltam pela de cima (trafficTurn.js).
-- Da rotatória para o leste só sai a estrada de terra para a Enseada da Maré (balizadores: carro não passa).
+- Da rotatória para o leste só sai uma estrada de terra (balizadores: carro não passa; cancela fechada por enquanto).
 - Rua do Bosque (norte-sul): sai da avenida num T, de frente para a torre do relógio, e desce até o
-  estacionamento do bosque. Lá o asfalto acaba e começa a trilha de terra para o Bosque do Acampamento.
+  estacionamento do bosque. Lá o asfalto acaba e começa a trilha de terra (cancela fechada por enquanto).
+Desde 2026-11-28 a Cidade é o único mapa do jogo (o Vitor mandou apagar os outros); o jogo começa aqui.
 - Calçadas com meio-fio em todas as ruas; faixas de pedestre nos três pontos de travessia.
 Zonas: em cima, as lojas de frente para a avenida; embaixo à esquerda, a Praça das Flores (chafariz, lago
 com patos, parquinho, quiosques); embaixo à direita, as casas de frente para a Vila dos Ipês (rua de pedestre).
@@ -171,14 +172,10 @@ P.build(E, put, anim, tree, building, LAMP_PARK)
 
 # ================================================================== gente, bichos e moedas
 P.people(E)
-E.spawn = [61, TRAIL_E[0]]
-E.door(0, SW_N[0], 'centro', 70, 18)  # calçada de cima, oeste: o Centro (cinema, shopping)
-E.door(0, SW_N[1], 'centro', 70, 19)
-E.door(0, SW_S[0], 'centro', 70, 25)  # calçada de baixo, oeste
-E.door(0, SW_S[1], 'centro', 70, 26)
-E.door(W - 1, TRAIL_E[0], 'enseada', 2, 21)  # estrada de terra para a Enseada da Maré
-E.door(W - 1, TRAIL_E[1], 'enseada', 2, 22)
-E.door(TRAIL_S[0], H - 1, 'bosque', 24, 2)  # trilha sul: Bosque do Acampamento
-E.door(TRAIL_S[1], H - 1, 'bosque', 25, 2)
+# por enquanto a Cidade é o único mapa: a avenida segue para fora (os carros vêm de lá), mas a estrada de terra
+# e a trilha estão fechadas com cancela até os próximos mapas ficarem prontos
+E.spawn = [12, 26]  # na entrada da praça, de frente para a faixa de pedestre
+put('city_props', 'stop_barrier_up_front', W - 1.6, TRAIL_E[1] + 1.6, depth=1)
+put('city_props', 'stop_barrier_front', (TRAIL_S[0] + TRAIL_S[1] + 1) / 2, H - 2.6, depth=1)
 print('enfeites na grama:', E.scatter(P.DECOR, 0.13, 21, keep=P.keep_decor))
 E.save(None, sky='dia')
