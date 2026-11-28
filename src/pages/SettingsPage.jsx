@@ -261,9 +261,17 @@ export default function SettingsPage() {
           <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">
             Kenney
           </a>{' '}
-          (Nature Kit, City Builder e 3D Platformer). Aventureiros do Mapa 3D (grátis, licença CC0):{' '}
+          (Nature Kit, City Builder e 3D Platformer). Aventureiros, esqueletos e masmorra do Mapa 3D (grátis, licença CC0):{' '}
           <a href="https://kaylousberg.itch.io/kaykit-adventurers" target="_blank" rel="noopener noreferrer">
             KayKit Adventurers
+          </a>
+          ,{' '}
+          <a href="https://kaylousberg.itch.io/kaykit-dungeon-pack" target="_blank" rel="noopener noreferrer">
+            KayKit Dungeon
+          </a>{' '}
+          e{' '}
+          <a href="https://kaylousberg.itch.io/kaykit-skeletons" target="_blank" rel="noopener noreferrer">
+            KayKit Skeletons
           </a>
           , de Kay Lousberg.
         </p>

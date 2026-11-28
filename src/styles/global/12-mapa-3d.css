@@ -29,7 +29,7 @@
 
 /* botão com o nome do boneco e o painel de escolha */
 .m3d-botoes .m3d-texto { font-size: 15px; font-family: var(--font-body); }
-.m3d-escolha { position: absolute; top: 70px; right: 12px; width: min(320px, calc(100% - 24px)); padding: 12px; background: rgb(6 11 20 / 0.85); color: #fff; border: 2px solid rgb(255 255 255 / 0.7); z-index: 2; }
+.m3d-escolha { position: absolute; top: 70px; right: 12px; width: min(320px, calc(100% - 24px)); padding: 12px; background: rgb(6 11 20 / 0.85); color: #fff; border: 2px solid rgb(255 255 255 / 0.7); z-index: 2; max-height: calc(100% - 84px); overflow-y: auto; }
 .m3d-escolha-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .m3d-escolha-topo button { min-width: 44px; min-height: 44px; color: #fff; background: transparent; border: 2px solid rgb(255 255 255 / 0.5); font-size: 18px; cursor: pointer; }
 .m3d-escolha-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -39,4 +39,7 @@
   /* celular: girar e comemorar numa linha, pular embaixo, para não encostar no analógico */
   .m3d-botoes-acao { gap: 8px; right: 12px; width: 160px; flex-wrap: wrap; justify-content: flex-end; }
   .m3d-escolha { left: 12px; right: 12px; width: auto; }
+  /* 3 por linha no celular para caber a lista toda sem rolar */
+  .m3d-escolha-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .m3d-escolha-lista button { font-size: 14px; padding: 4px; }
 }

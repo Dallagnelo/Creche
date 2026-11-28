@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-// Modelos 3D (Kenney e KayKit, CC0), preparados por scripts/mapa3d-modelos.mjs.
+// Modelos 3D (Kenney e KayKit, CC0), preparados por scripts/mapa3d-modelos.mjs e mapa3d-masmorra.mjs.
 export const URL_CENARIO = '/mapa3d/cenario.glb'
 
 /** Carrega um .glb (com cache: o mesmo arquivo só baixa uma vez). Suspende até chegar. */
@@ -17,11 +17,12 @@ export function preCarregar(urlBoneco) {
 }
 
 /**
- * Peças do cenário por nome ("tree_oak" → objeto 3D). Cada uso faz um clone,
- * que reaproveita a mesma geometria e material (fica leve mesmo com muitas árvores).
+ * Peças de um arquivo juntado (nós "M_<nome>") por nome: "tree_oak" → objeto 3D.
+ * Serve para o cenário e para os grupos da masmorra. Cada uso faz um clone,
+ * que reaproveita a mesma geometria e material (fica leve mesmo com muitas peças).
  */
-export function useCenario() {
-  const gltf = useGlb(URL_CENARIO)
+export function usePecas(url) {
+  const gltf = useGlb(url)
   return useMemo(() => {
     const pecas = {}
     for (const filho of gltf.scene.children) {
@@ -37,3 +38,5 @@ export function useCenario() {
     return pecas
   }, [gltf])
 }
+
+export const useCenario = () => usePecas(URL_CENARIO)

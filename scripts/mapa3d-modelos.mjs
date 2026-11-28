@@ -15,10 +15,9 @@
 // e boneco.glb (com as animações idle, walk e jump); bonecos/<nome>.glb são os aventureiros da KayKit.
 // Saem só "quantizados" (números menores), sem meshopt/draco: assim o site não precisa de WebAssembly,
 // que a política de segurança (CSP do vercel.json) bloqueia. Com o gzip da Vercel ficam ~70 KB + 15 KB.
-import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS, KHRMaterialsUnlit } from '@gltf-transform/extensions'
-import { dedup, mergeDocuments, prune, quantize, unpartition, weld } from '@gltf-transform/functions'
+import { KHRMaterialsUnlit } from '@gltf-transform/extensions'
 import path from 'node:path'
+import { gravar, io, juntar, soAnimacoes } from './mapa3d/comum.mjs'
 
 // Só os modelos usados no mapa (o resto do pacote fica de fora para o celular baixar pouco)
 const NATUREZA = [
@@ -46,28 +45,7 @@ if (!kayDir) {
   console.error('uso: node scripts/mapa3d-modelos.mjs <natureKit> <cityBuilder> <platformer> <kaykit>')
   process.exit(1)
 }
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 const saida = path.resolve('public/mapa3d')
-
-// Cada arquivo vira um nó com o nome do modelo, todos na mesma cena
-async function juntar(arquivos) {
-  const doc = await io.read(arquivos[0][1])
-  const cena = doc.getRoot().listScenes()[0]
-  const nomeia = (scene, nome) => {
-    const raiz = doc.createNode(`M_${nome}`) // prefixo: o Three.js renomeia nomes repetidos, e o nome de dentro do modelo é igual
-    for (const n of scene.listChildren()) raiz.addChild(n)
-    return raiz
-  }
-  cena.addChild(nomeia(cena, arquivos[0][0]))
-  for (const [nome, arq] of arquivos.slice(1)) {
-    const outro = await io.read(arq)
-    const mapa = mergeDocuments(doc, outro)
-    const sc = mapa.get(outro.getRoot().listScenes()[0])
-    cena.addChild(nomeia(sc, nome))
-    sc.dispose()
-  }
-  return doc
-}
 
 // Kenney exporta "unlit" e metálico 1: sem isso a luz e as sombras do mapa não aparecem direito.
 // As cores sem textura vêm em sRGB (como no programa de desenho), mas o glTF espera linear:
@@ -86,11 +64,10 @@ function arrumaMateriais(doc) {
   for (const e of doc.getRoot().listExtensionsUsed()) if (e instanceof KHRMaterialsUnlit) e.dispose()
 }
 
-async function finaliza(doc, nome, materiais = true) {
+
+const finaliza = (doc, nome, materiais = true) => {
   if (materiais) arrumaMateriais(doc)
-  await doc.transform(unpartition(), dedup(), weld(), prune(), quantize())
-  await io.write(path.join(saida, nome), doc)
-  console.log('ok', nome)
+  return gravar(doc, path.join(saida, nome))
 }
 
 const cenario = await juntar([
@@ -103,14 +80,7 @@ await finaliza(await io.read(path.join(platDir, 'character.glb')), 'boneco.glb')
 for (const [nome, manter] of Object.entries(AVENTUREIROS)) {
   const doc = await io.read(path.join(kayDir, `${nome}.glb`))
   for (const n of doc.getRoot().listNodes()) if (ARMAS.includes(n.getName()) && !manter.includes(n.getName())) n.dispose()
-  for (const a of doc.getRoot().listAnimations()) {
-    if (ANIMACOES.includes(a.getName())) continue
-    // apaga as partes também: sem isso os dados da animação continuam no arquivo.
-    // Os dados (accessors) em si ficam para o prune(), porque alguns são divididos com as que ficam.
-    for (const s of a.listSamplers()) s.dispose()
-    for (const c of a.listChannels()) c.dispose()
-    a.dispose()
-  }
+  soAnimacoes(doc, ANIMACOES)
   // os materiais da KayKit já vêm certos (textura, sem metal): não mexe
   await finaliza(doc, `bonecos/${nome.toLowerCase()}.glb`, false)
 }
