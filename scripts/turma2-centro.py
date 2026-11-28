@@ -226,8 +226,10 @@ E.items = [
 E.spawn = [69, 19]
 E.door(36, 17, 'cine_planeta', 14, 16)  # porta do meio do Cine Planeta
 E.door(37, 17, 'cine_planeta', 15, 16)
-E.door(71, 18, 'cidade', 1, 13)  # calçada leste: volta para a Cidade das Flores
-E.door(71, 19, 'cidade', 1, 14)
+E.door(71, 18, 'cidade', 1, 16)  # calçada leste: volta para a Cidade das Flores (a avenida continua lá)
+E.door(71, 19, 'cidade', 1, 17)
+E.door(71, 25, 'cidade', 1, 23)  # calçada de baixo também
+E.door(71, 26, 'cidade', 1, 24)
 
 block(0, 0, W - 1, FOOT - 1)  # nada de andar atrás/entre os prédios
 walk = E.auto_walk()

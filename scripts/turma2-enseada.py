@@ -272,8 +272,8 @@ E.items = [
      'desc': 'Achada na areia, perto do farol.'},
 ]
 E.spawn = [11, 11]
-E.door(0, 21, 'cidade', 57, 13)  # estrada para a Cidade das Flores (oeste)
-E.door(0, 22, 'cidade', 57, 14)
+E.door(0, 21, 'cidade', 61, 20)  # estrada para a Cidade das Flores (oeste)
+E.door(0, 22, 'cidade', 61, 21)
 E.door(27, 0, 'fazenda', 14, 32)  # trilha para a Fazenda Laranjal (norte)
 E.door(28, 0, 'fazenda', 15, 32)
 

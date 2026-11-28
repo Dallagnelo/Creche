@@ -217,8 +217,8 @@ E.items = [
      'desc': 'Achado perto das pedras do lago.'},
 ]
 E.spawn = [24, 2]
-E.door(24, 0, 'cidade', 29, 42)  # trilha para a Cidade das Flores (norte)
-E.door(25, 0, 'cidade', 30, 42)
+E.door(24, 0, 'cidade', 30, 48)  # trilha para a Cidade das Flores (norte)
+E.door(25, 0, 'cidade', 31, 48)
 
 # onde dá para andar: o automático, mais o trailer (corpo bloqueado, varanda livre) e o píer por cima do lago
 rows = [list(r) for r in E.auto_walk()]

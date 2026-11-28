@@ -82,6 +82,16 @@ class Map:
         r = LIB['pecas'][theme][name]
         self.traffic.append({'id': self._id('t'), 'src': 'pecas', 't': theme, 'n': name, 'x': int(x0), 'y': int(foot - r[3]), 'speed': speed})
 
+    def car_turn(self, theme, kind, num, speed, x0, center, r, feet):
+        """carro que faz o retorno na rotatória (src/components/turma2/game/trafficTurn.js):
+        kind = 'car' ou 'bus'; center = meio da rotatória (px); feet = (pé de quem vai para a direita, pé de quem vai para a esquerda)"""
+        d, u, e = f'{kind}_right_{num}', f'{kind}_up_{num}', f'{kind}_left_{num}'
+        start = d if speed > 0 else e
+        foot = feet[0] if speed > 0 else feet[1]
+        r0 = LIB['pecas'][theme][start]
+        self.traffic.append({'id': self._id('t'), 'src': 'pecas', 't': theme, 'n': start, 'x': int(x0), 'y': int(foot - r0[3]), 'speed': speed,
+                             'volta': {'cx': center[0], 'cy': center[1], 'r': r, 'd': d, 'u': u, 'e': e, 'fd': feet[0], 'fe': feet[1]}})
+
     def boat(self, name, foot, speed, x0, fw=None, frames=None):
         r = LIB['anims'][name]
         c = {'id': self._id('t'), 'a': name, 'x': int(x0), 'y': int(foot - r[4]), 'speed': speed}

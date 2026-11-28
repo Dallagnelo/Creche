@@ -154,7 +154,7 @@ export function useGameEngine({ room, setReady, setMissing, canvasRef, boxRef, a
       .catch((error) => alive && setMissing(error.message))
 
     // o que anda sozinho: carros na rua (freiam e buzinam se você estiver na frente) e barcos no mar
-    const cars = (room.movers ?? []).map(([name, fy, speed, x0]) => ({ name, fy, speed, x: x0, honk: 0 }))
+    const cars = (room.movers ?? []).map(([name, fy, speed, x0, volta]) => ({ name, fy, speed, x: x0, honk: 0, volta, arc: null }))
     // (mapas do editor: ax, ay dizem onde fica a fita de quadros dentro da folha)
     const boats = (room.boats ?? []).map(([file, fy, speed, fw, fh, frames, x0, ax = 0, ay = 0]) => ({ file, fy, speed, fw, fh, frames, x: x0, ax, ay }))
     // vai e volta entre dois pontos (o barco do lago): folha para a direita e para a esquerda

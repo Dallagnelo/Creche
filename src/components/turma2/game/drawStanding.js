@@ -3,29 +3,42 @@ import { TOOL_ANIMS, drawWithTool, skinOf } from '../../../lib/turma2/toolAnim'
 import { drawChar } from '../../../lib/turma2/character'
 import { weaponGlow } from '../../../lib/turma2/rpg'
 import { T, DIRS, n7pose } from './gameHelpers'
+import { moveTurningCar } from './trafficTurn'
 
 // O que fica de pé no mapa (peças, gente, bichos, carros, plantas, porteiras): monta a lista, ordena de cima
 // para baixo (quem está mais embaixo fica na frente) e desenha. place(fy) prepara o ctx para a linha do pé:
 // na visão normal é sempre o mesmo; no 2.5D cada coisa fica do tamanho da distância.
 
-/** carros e barcos andam; o carro para se você estiver logo na frente dele */
+/** carros e barcos andam; o carro para se você estiver logo na frente dele.
+ * Carro com "volta" (rotatória) faz o retorno em vez de atravessar o mapa (trafficTurn.js). */
 export function moveVehicles({ cars, boats, room, me, dt }) {
   const meFoot = me.py
   const meX = me.px
+  // mesma faixa: mesmo pé (carro comum) ou mesmo sentido fora da curva (carro de retorno)
+  const sameLane = (a, b) => (a.volta && b.volta ? a.arc == null && b.arc == null && Math.sign(a.speed) === Math.sign(b.speed) : a.fy === b.fy)
   for (const car of cars) {
+    if (car.volta && car.arc != null) {
+      moveTurningCar(car, room, dt)
+      car.honk = Math.max(0, car.honk - dt)
+      continue
+    }
     const spr = room.sprites[car.name]
     const ahead = car.speed > 0 ? meX - (car.x + spr[2]) : car.x - meX
     const blocked = Math.abs(meFoot - car.fy) < 14 && ahead > -6 && ahead < 26
     if (blocked) car.honk = 1.2
     // fila: não encosta no carro da frente (mesma faixa)
     const queued = cars.some((other) => {
-      if (other === car || other.fy !== car.fy) return false
+      if (other === car || !sameLane(other, car)) return false
       const ow = room.sprites[other.name][2]
       const gap = car.speed > 0 ? other.x - (car.x + spr[2]) : car.x - (other.x + ow)
       return gap > -spr[2] / 2 && gap < 10
     })
     if (!blocked && !queued) car.x += car.speed * dt
     car.honk = Math.max(0, car.honk - dt)
+    if (car.volta) {
+      moveTurningCar(car, room, dt)
+      continue
+    }
     const span = room.w + 240
     if (car.x > room.w + 120) car.x -= span
     if (car.x < -120 - spr[2]) car.x += span
@@ -113,7 +126,7 @@ export function drawStanding(ctx, place, list, d) {
     } else if (kind === 2) {
       const [sx, sy, w, h, key] = room.sprites[it.name]
       const img = key ? atl.get(key) : objs
-      if (img) ctx.drawImage(img, sx, sy, w, h, Math.round(it.x), it.fy - h, w, h)
+      if (img) ctx.drawImage(img, sx, sy, w, h, Math.round(it.x), Math.round(it.fy - h), w, h)
       if (it.honk > 0) {
         ctx.font = 'bold 8px sans-serif'
         ctx.textAlign = 'center'

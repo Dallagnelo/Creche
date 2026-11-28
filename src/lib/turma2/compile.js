@@ -21,6 +21,7 @@ import { actTypeOf, fruitOf } from './economy'
 //     lights: [{ id, x, y, r, c, giro }]   luzes da noite (giro: farol, um facho girando)
 //     traffic: [{ id, src, t, n | a, x, y, speed, fw }]   trânsito: peça (carro) ou animado "a" (barco) que atravessa
 //                                      o mapa sem parar; x, y: canto de cima onde começa; speed em px/s (negativo = esquerda)
+//                                      volta: { cx, cy, r, d, u, e, fd, fe } = faz o retorno numa rotatória (trafficTurn.js)
 //     doors: [{ id, x, y, to, sx, sy }]   porta: pisou em (x, y) → vai para o mapa "to", aparece em (sx, sy)
 //     block: { "x,y": 1 | 0 }          ajuste manual de onde dá para andar (1 bloqueia, 0 libera)
 //     items: [{ id, tipo, src, t, n, x, y, nome, valor, desc }]  para pegar (tipo: moeda | objeto; x, y em quadradinhos)
@@ -190,7 +191,19 @@ export async function compileMap(row) {
       const key = `${src}/${c.t}`
       atlases[key] = atlasUrl(src, c.t)
       sprites[c.id] = [r[0], r[1], r[2], r[3], key]
-      movers.push([c.id, c.y + r[3], c.speed ?? 60, c.x])
+      // volta: o carro faz o retorno na rotatória (game/trafficTurn.js); guarda os desenhos dos três sentidos
+      let volta = null
+      if (c.volta) {
+        const v = c.volta
+        const keys = {}
+        for (const [k, n] of [['d', v.d], ['u', v.u], ['e', v.e]]) {
+          const s = lib[src]?.[c.t]?.[n]
+          if (s) sprites[(keys[k] = `${c.id}:${k}`)] = [s[0], s[1], s[2], s[3], key]
+        }
+        if (keys.d && keys.u && keys.e) volta = { cx: v.cx, cy: v.cy, r: v.r, fd: v.fd, fe: v.fe, ...keys }
+      }
+      const start = volta ? (c.speed > 0 ? volta.d : volta.e) : c.id
+      movers.push([start, c.y + r[3], c.speed ?? 60, c.x, volta])
     }
   }
   const anims = []
