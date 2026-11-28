@@ -256,6 +256,13 @@ export default function SettingsPage() {
           </a>
           .
         </p>
+        <p className="muted settings-credits">
+          Árvores, pedras, casas e boneco do Mapa 3D (grátis, licença CC0):{' '}
+          <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">
+            Kenney
+          </a>{' '}
+          (Nature Kit, City Builder e 3D Platformer).
+        </p>
       </section>
         </>
       )}

@@ -1,68 +1,51 @@
-import { forwardRef, useRef } from 'react'
+import { forwardRef, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { clone as cloneComOssos } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { URL_BONECO, useGlb } from './useModelos'
 
-// O boneco em formas simples. Não sabe andar sozinho: quem o controla diz a velocidade em `anim`.
+// Boneco da Kenney (CC0) com as animações parado (idle), andando (walk) e pulando (jump).
+// Não sabe andar sozinho: quem o controla diz em `anim` a velocidade e se está no ar.
 // Assim o mesmo boneco serve para o jogador e, no futuro, para os outros (até 10 no multijogador).
-const Boneco = forwardRef(function Boneco({ cor = '#ff8a3d', calca = '#35507a', pele = '#f2c29b', anim }, ref) {
-  const pernaE = useRef()
-  const pernaD = useRef()
-  const bracoE = useRef()
-  const bracoD = useRef()
-  const fase = useRef(0)
+const ESCALA = 1.5
+
+const Boneco = forwardRef(function Boneco({ anim }, ref) {
+  const gltf = useGlb(URL_BONECO)
+  // SkeletonUtils: cada boneco precisa do próprio esqueleto para animar separado
+  const modelo = useMemo(() => {
+    const c = cloneComOssos(gltf.scene)
+    c.traverse((o) => {
+      if (o.isMesh) o.castShadow = true
+    })
+    return c
+  }, [gltf])
+  const mixer = useMemo(() => new THREE.AnimationMixer(modelo), [modelo])
+  const acoes = useMemo(() => {
+    const a = {}
+    for (const clip of gltf.animations) a[clip.name] = mixer.clipAction(clip)
+    return a
+  }, [gltf, mixer])
+  const atual = useRef(null)
+
+  useEffect(() => () => mixer.stopAllAction(), [mixer])
 
   useFrame((_, dt) => {
-    const v = anim?.current?.vel ?? 0
-    fase.current += dt * v * 3.2
-    const ang = Math.sin(fase.current) * Math.min(1, v / 3) * 0.7
-    if (pernaE.current) pernaE.current.rotation.x = ang
-    if (pernaD.current) pernaD.current.rotation.x = -ang
-    if (bracoE.current) bracoE.current.rotation.x = -ang
-    if (bracoD.current) bracoD.current.rotation.x = ang
+    const st = anim?.current ?? {}
+    const nome = st.noAr ? 'jump' : (st.vel ?? 0) > 0.1 ? 'walk' : 'idle'
+    if (atual.current !== nome && acoes[nome]) {
+      const nova = acoes[nome]
+      nova.reset().play()
+      if (atual.current && acoes[atual.current]) acoes[atual.current].crossFadeTo(nova, 0.15, false)
+      atual.current = nome
+    }
+    // anda mais rápido no analógico todo, mais devagar com ele pela metade
+    if (acoes.walk) acoes.walk.timeScale = Math.max(0.6, (st.vel ?? 0) / 4)
+    mixer.update(dt)
   })
 
   return (
     <group ref={ref}>
-      {[
-        [pernaE, -0.13],
-        [pernaD, 0.13],
-      ].map(([r, x]) => (
-        <group key={x} ref={r} position={[x, 0.5, 0]}>
-          <mesh position-y={-0.25} castShadow>
-            <boxGeometry args={[0.18, 0.5, 0.2]} />
-            <meshStandardMaterial color={calca} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position-y={0.8} castShadow>
-        <boxGeometry args={[0.5, 0.6, 0.32]} />
-        <meshStandardMaterial color={cor} />
-      </mesh>
-      {[
-        [bracoE, -0.33],
-        [bracoD, 0.33],
-      ].map(([r, x]) => (
-        <group key={x} ref={r} position={[x, 1.05, 0]}>
-          <mesh position-y={-0.24} castShadow>
-            <boxGeometry args={[0.14, 0.48, 0.16]} />
-            <meshStandardMaterial color={cor} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position-y={1.38} castShadow>
-        <boxGeometry args={[0.46, 0.46, 0.44]} />
-        <meshStandardMaterial color={pele} />
-      </mesh>
-      {/* olhos na frente (+z): é para lá que o boneco olha */}
-      {[-0.1, 0.1].map((x) => (
-        <mesh key={x} position={[x, 1.42, 0.225]}>
-          <boxGeometry args={[0.07, 0.09, 0.02]} />
-          <meshStandardMaterial color="#222" />
-        </mesh>
-      ))}
-      <mesh position-y={1.64} castShadow>
-        <boxGeometry args={[0.5, 0.1, 0.48]} />
-        <meshStandardMaterial color="#5a3a22" />
-      </mesh>
+      <primitive object={modelo} scale={ESCALA} />
     </group>
   )
 })

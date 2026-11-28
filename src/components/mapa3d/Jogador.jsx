@@ -15,7 +15,7 @@ const CAM_EM_PE = { dist: 11, altura: 11 }
 // A posição fica num ref (`estado`) para, no multijogador, ser enviada aos outros sem mexer aqui.
 export default function Jogador({ controles, estado }) {
   const corpo = useRef()
-  const anim = useRef({ vel: 0 })
+  const anim = useRef({ vel: 0, noAr: false })
   const alvoCam = useRef(new THREE.Vector3())
   const { camera, size } = useThree()
   if (!estado.current) estado.current = { x: INICIO.x, z: INICIO.z, y: 0, vy: 0, rot: Math.PI, yaw: 0 }
@@ -59,7 +59,7 @@ export default function Jogador({ controles, estado }) {
     e.vy -= GRAVIDADE * dt
     e.y = Math.max(0, e.y + e.vy * dt)
     if (e.y === 0) e.vy = Math.max(0, e.vy)
-    if (e.y > 0) anim.current.vel = 0
+    anim.current.noAr = e.y > 0.05
 
     if (corpo.current) {
       corpo.current.position.set(e.x, 0.1 + e.y, e.z)

@@ -1,9 +1,13 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { INICIO } from '../../lib/mapa3d/mapa'
 import Cenario from './Cenario'
 import Jogador from './Jogador'
 import Terreno from './Terreno'
+import { preCarregar } from './useModelos'
+
+// os modelos começam a baixar assim que este arquivo chega (a página já é carregada sob demanda)
+preCarregar()
 
 // Cena 3D: céu, luzes, chão, cenário e o jogador. O <Canvas> do React Three Fiber cuida do loop.
 export default function Mapa3dCena({ controles }) {
@@ -29,8 +33,11 @@ export default function Mapa3dCena({ controles }) {
         shadow-bias={-0.0005}
       />
       <Terreno />
-      <Cenario />
-      <Jogador controles={controles} estado={estado} />
+      {/* enquanto os modelos baixam, aparece só a ilha; depois entram o cenário e o boneco */}
+      <Suspense fallback={null}>
+        <Cenario />
+        <Jogador controles={controles} estado={estado} />
+      </Suspense>
     </Canvas>
   )
 }

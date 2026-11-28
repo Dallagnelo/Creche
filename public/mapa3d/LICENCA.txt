@@ -1,0 +1,7 @@
+Modelos 3D deste diretório (cenario.glb e boneco.glb)
+
+Feitos por Kenney (www.kenney.nl), pacotes Nature Kit 2.1, Starter Kit City Builder
+e Starter Kit 3D Platformer. Licença: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+Os arquivos foram juntados e comprimidos por scripts/mapa3d-modelos.mjs.
