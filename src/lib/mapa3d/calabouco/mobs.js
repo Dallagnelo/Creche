@@ -22,6 +22,12 @@ export const TIPOS_MOB = {
     visao: 11, alcance: 1.6, recarga: 1.1, golpeEm: 0.4, duracaoAtaque: 0.9, renasce: 40,
     armas: [{ url: `${ARMA}skeleton_axe.glb`, osso: 'handslot.r' }], anims: ANIMS,
   },
+  // fica longe e atira bolas de magia (o projétil sai em lib/mapa3d/calabouco/projeteis.js)
+  mago: {
+    nome: 'Esqueleto mago', url: `${ESQ}skeleton_mage.glb`, escala: 0.85, vida: 22, dano: 9, vel: 2.0,
+    visao: 12, alcance: 7, recarga: 2.4, golpeEm: 0.5, duracaoAtaque: 1.0, renasce: 40, projetil: 'magia',
+    armas: [{ url: `${ARMA}skeleton_staff.glb`, osso: 'handslot.r' }], anims: { ...ANIMS, ataque: 'Spellcast_Shoot' },
+  },
   chefe: {
     nome: 'Rei Esqueleto', url: `${ESQ}skeleton_warrior.glb`, escala: 1.5, vida: 260, dano: 22, vel: 2.2,
     visao: 13, alcance: 2.3, recarga: 2.0, golpeEm: 0.55, duracaoAtaque: 1.2, renasce: 0, // chefe não volta
@@ -33,6 +39,9 @@ export const TIPOS_MOB = {
     resistente: true, // golpe não interrompe o ataque dele
   },
 }
+
+/** Raio do corpo do esqueleto (o chefe é 1,5x maior): golpes e projéteis acertam a pele, não o centro. */
+export const corpoDoMob = (m) => 0.5 * (TIPOS_MOB[m.tipo]?.escala ?? 1)
 
 /** Esqueletos novos a partir dos pontos da planta. */
 export function criarMobs(spawns) {
@@ -61,7 +70,8 @@ function acao(m, nome) {
 
 /**
  * Um passo da IA. `jogador` = { x, z, morto }. `mover(x,z,nx,nz)` respeita as paredes.
- * Devolve um evento quando o golpe acerta: { tipo: 'golpe', dano, de: mob }.
+ * Devolve um evento quando o golpe acerta: { tipo: 'golpe', dano, de: mob },
+ * ou quando um esqueleto de longe atira: { tipo: 'tiro', projetil, dano, de: mob }.
  */
 export function atualizarMob(m, jogador, dt, mover, outros) {
   const t = TIPOS_MOB[m.tipo]
@@ -98,9 +108,14 @@ export function atualizarMob(m, jogador, dt, mover, outros) {
       virar(m, angulo(m, jogador), dt, 4)
       if (!m.golpeou && m.t <= t.duracaoAtaque - t.golpeEm) {
         m.golpeou = true
-        // acerta se o jogador ainda está perto e na frente
         const frente = Math.cos(angulo(m, jogador) - m.rot) > 0.3
-        if (!jogador.morto && dist < t.alcance + 0.6 && frente) evento = { tipo: 'golpe', dano: t.dano, de: m }
+        if (t.projetil) {
+          m.rot = angulo(m, jogador) // mira na hora de soltar
+          if (!jogador.morto) evento = { tipo: 'tiro', projetil: t.projetil, dano: t.dano, de: m }
+        } else if (!jogador.morto && dist < t.alcance + 0.6 && frente) {
+          // acerta se o jogador ainda está perto e na frente
+          evento = { tipo: 'golpe', dano: t.dano, de: m }
+        }
       }
       if (m.t <= 0) {
         m.estado = 'ativo'

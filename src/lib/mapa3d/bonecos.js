@@ -14,7 +14,10 @@ const ESQUELETO = { ...KAYKIT, andar: 'Walking_D_Skeletons', defender: 'Block' }
 const PERTO = ARMAS_PADRAO
 const FORTE = { ...ARMAS_PADRAO, dano: 16, recarga: 0.75, duracao: 0.85 }
 const RAPIDO = { ...ARMAS_PADRAO, dano: 8, recarga: 0.35, duracao: 0.55, golpeEm: 0.25 }
-const LONGE = { ...ARMAS_PADRAO, dano: 10, alcance: 8, cone: 0.85, recarga: 0.8, duracao: 0.8, golpeEm: 0.4 }
+// de longe: o golpe solta um projétil (lib/mapa3d/calabouco/projeteis.js); alcance aqui só serve para mirar
+const LONGE = { ...ARMAS_PADRAO, dano: 10, alcance: 8, recarga: 0.8, duracao: 0.8, golpeEm: 0.4 }
+const MAGIA = { ...LONGE, projetil: 'magia', dano: 12, recarga: 0.9 }
+const BESTA = { ...LONGE, projetil: 'flecha', golpeEm: 0.3 }
 
 const kay = (id, nome, ataque, combate) => ({ id, nome, url: `/mapa3d/bonecos/${id}.glb`, escala: 0.85, anims: { ...KAYKIT, ataque }, combate })
 const esq = (id, nome) => ({ id, nome, url: `/mapa3d/esqueletos/${id}.glb`, escala: 0.85, anims: ESQUELETO, combate: PERTO })
@@ -22,11 +25,11 @@ const esq = (id, nome) => ({ id, nome, url: `/mapa3d/esqueletos/${id}.glb`, esca
 export const BONECOS = [
   kay('knight', 'Cavaleiro', '1H_Melee_Attack_Chop', PERTO),
   kay('barbarian', 'Bárbaro', '1H_Melee_Attack_Chop', FORTE),
-  kay('mage', 'Mago', 'Spellcast_Shoot', LONGE),
+  kay('mage', 'Mago', 'Spellcast_Shoot', MAGIA),
   kay('rogue', 'Ladino', 'Dualwield_Melee_Attack_Stab', RAPIDO),
-  kay('rogue_hooded', 'Encapuzado', '1H_Ranged_Shoot', LONGE),
+  kay('rogue_hooded', 'Encapuzado', '1H_Ranged_Shoot', BESTA),
   esq('skeleton_warrior', 'Esqueleto guerreiro'),
-  esq('skeleton_mage', 'Esqueleto mago'),
+  { ...esq('skeleton_mage', 'Esqueleto mago'), anims: { ...ESQUELETO, ataque: 'Spellcast_Shoot' }, combate: MAGIA },
   esq('skeleton_rogue', 'Esqueleto ladino'),
   esq('skeleton_minion', 'Esqueleto soldado'),
   {

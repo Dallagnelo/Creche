@@ -8,12 +8,13 @@ import ControleJogo from './ControleJogo'
 import Estrutura from './Estrutura'
 import Interativos from './Interativos'
 import Mobs from './Mobs'
+import Projeteis, { URL_FLECHA } from './Projeteis'
 import useCombateJogador from './useCombateJogador'
 import usePecasCalabouco from './usePecasCalabouco'
 import { useGlb } from '../useModelos'
 
 // tudo que precisa estar baixado antes de mostrar a masmorra (esqueletos e as armas deles)
-const ARQUIVOS_MOBS = [...new Set(Object.values(TIPOS_MOB).flatMap((t) => [t.url, ...t.armas.map((a) => a.url)]))]
+const ARQUIVOS_MOBS = [...new Set([...Object.values(TIPOS_MOB).flatMap((t) => [t.url, ...t.armas.map((a) => a.url)]), URL_FLECHA])]
 function usePreCarregarMobs() {
   for (const url of ARQUIVOS_MOBS) useGlb(url) // eslint-disable-line react-hooks/rules-of-hooks -- lista fixa
 }
@@ -60,6 +61,7 @@ function Mundo({ api, boneco, controles, estado, aoCarregar }) {
       <Estrutura pecas={pecas} estado={estado} />
       <Interativos pecas={pecas} jogo={api.jogo} />
       <Mobs jogo={api.jogo} />
+      <Projeteis jogo={api.jogo} />
       <Jogador controles={controles} estado={estado} boneco={boneco} mundo={mundo} combate={combate} />
       <ControleJogo api={api} />
     </>

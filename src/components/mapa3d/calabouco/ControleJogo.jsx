@@ -1,12 +1,13 @@
 import { useFrame } from '@react-three/fiber'
 import { CURA_BAU, DANO_ESPINHO, bauPerto, pisandoEspinho } from '../../../lib/mapa3d/calabouco/regras'
-import { atualizarMob } from '../../../lib/mapa3d/calabouco/mobs'
-import { MUNDO } from '../../../lib/mapa3d/calabouco/mundo'
+import { atualizarMob, corpoDoMob } from '../../../lib/mapa3d/calabouco/mobs'
+import { MUNDO, bateuNaParede } from '../../../lib/mapa3d/calabouco/mundo'
+import { atualizarProjeteis, criarProjetil } from '../../../lib/mapa3d/calabouco/projeteis'
 
-// O "relógio" da masmorra: a cada quadro roda a IA dos esqueletos, os espinhos, os baús,
+// O "relógio" da masmorra: a cada quadro roda a IA dos esqueletos, os projéteis, os espinhos, os baús,
 // treme a câmera quando o jogador apanha e atualiza o placar da tela.
 export default function ControleJogo({ api }) {
-  const { jogo, mover, sincronizar, receberDano, avisar } = api
+  const { jogo, mover, sincronizar, receberDano, avisar, ferir } = api
   useFrame(({ camera }, dtBruto) => {
     const dt = Math.min(dtBruto, 0.05)
     const g = jogo.current
@@ -15,7 +16,15 @@ export default function ControleJogo({ api }) {
 
     for (const m of g.mobs) {
       const ev = atualizarMob(m, j, dt, mover, g.mobs)
-      if (ev) receberDano(ev.dano, ev.de)
+      if (ev?.tipo === 'golpe') receberDano(ev.dano, ev.de)
+      else if (ev?.tipo === 'tiro') g.projeteis.push(criarProjetil({ tipo: ev.projetil, dono: 'mob', x: m.x, z: m.z, rot: m.rot, dano: ev.dano }))
+    }
+
+    // flechas e magias voando
+    const parede = (x, z) => bateuNaParede(g, x, z)
+    for (const a of atualizarProjeteis(g.projeteis, dt, { mobs: g.mobs, jogador: j, corpoDoMob, parede })) {
+      if (a.mob) ferir(a.mob, a.projetil.dano)
+      else receberDano(a.projetil.dano, a.projetil) // a defesa olha de onde veio
     }
 
     // espinhos: dano de novo só depois de 1 s

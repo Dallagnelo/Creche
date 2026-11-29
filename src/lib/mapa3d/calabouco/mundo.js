@@ -8,6 +8,7 @@ const LARGURA = PLANTA[0].length
 /** Centro de um quadrado em metros. x cresce para o leste, z para o sul. */
 export const centro = (col, lin) => ({ x: col * LADO, z: lin * LADO })
 const celula = (col, lin) => (lin < 0 || lin >= ALTURA || col < 0 || col >= LARGURA ? '#' : PLANTA[lin][col])
+const MOB_DA_LETRA = { m: 'soldado', r: 'ladino', w: 'mago' }
 const ehChao = (col, lin) => celula(col, lin) !== '#'
 
 const VIZINHOS = [
@@ -56,7 +57,7 @@ function montar() {
       else if (ch === 'x') espinhos.push({ x, z, col, lin, fase: (col + lin) % 3 })
       else if (ch === 'C') baus.push({ id: `bau-${col}-${lin}`, x, z, ouro: false })
       else if (ch === 'G') ouro = { id: 'ouro', x, z, ouro: true }
-      else if (ch === 'm' || ch === 'r') spawns.push({ id: `${ch}-${col}-${lin}`, tipo: ch === 'm' ? 'soldado' : 'ladino', x, z })
+      else if (MOB_DA_LETRA[ch]) spawns.push({ id: `${ch}-${col}-${lin}`, tipo: MOB_DA_LETRA[ch], x, z })
       else if (ch === 'B') chefe = { id: 'chefe', tipo: 'chefe', x, z }
     }
   }
@@ -132,3 +133,11 @@ export function criarMover(estado) {
 
 /** Em que quadrado está um ponto (para os espinhos). */
 export const quadrado = (x, z) => ({ col: Math.round(x / LADO), lin: Math.round(z / LADO) })
+
+/** Um projétil (flecha, magia) bateu em algo duro? Pedra, porta fechada ou pilar. */
+export function bateuNaParede(estado, x, z) {
+  const { col, lin } = quadrado(x, z)
+  if (!ehChao(col, lin)) return true
+  if (!estado.portaAberta && MUNDO.porta && col === MUNDO.porta.col && lin === MUNDO.porta.lin) return true
+  return MUNDO.pilares.some((p) => Math.hypot(x - p.x, z - p.z) < 0.7)
+}

@@ -4,6 +4,7 @@
 //   #  pedra (não anda; vira parede onde encosta em chão)
 //   .  chão          S  começo do jogador        D  porta do chefe (abre com esqueletos derrotados)
 //   m  esqueleto soldado (dorme no chão até alguém chegar)    r  esqueleto ladino
+//   w  esqueleto mago (atira magia de longe)
 //   B  chefe (esqueleto guerreiro grande)    x  espinhos que sobem e descem
 //   C  baú (cura)    G  baú de ouro (abre depois do chefe)    P  pilar
 //
@@ -18,7 +19,7 @@ export const PLANTA = [
   '#########..G..#########',
   '###########D###########',
   '###########.###########',
-  '#####.............#####',
+  '#####......w......#####',
   '#####.P..m...m..P.#####',
   '#####....x.x.x....#####',
   '#####.P..r...r..P.#####',
@@ -28,7 +29,7 @@ export const PLANTA = [
   '#..m..#####.#####..r..#',
   '#...........m.........#',
   '#..C..#####.#####..m..#',
-  '#.....#####.#####..C..#',
+  '#.....#####.#####..C.w#',
   '###########.###########',
   '##########...##########',
   '##########.S.##########',
