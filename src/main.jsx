@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './contexts/AuthContext'
 import { SettingsProvider } from './contexts/SettingsContext'
+import ErrorBoundary from './components/ErrorBoundary'
 import PwaUpdate from './components/PwaUpdate'
 import { initPwa } from './lib/pwa'
 import { initScrollLock } from './lib/scrollLock'
@@ -20,7 +21,10 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <SettingsProvider>
         <AuthProvider>
-          <App />
+          {/* Última rede de proteção: erro fora das telas (menu, login) */}
+          <ErrorBoundary full>
+            <App />
+          </ErrorBoundary>
           <PwaUpdate />
         </AuthProvider>
       </SettingsProvider>

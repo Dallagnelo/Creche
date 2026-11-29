@@ -18,6 +18,7 @@ import NewEventPopup from './NewEventPopup'
 import PushPrompt from './PushPrompt'
 import { useOnlineUsers } from '../hooks/useOnlineUsers'
 import Icon from './Icon'
+import ErrorBoundary from './ErrorBoundary'
 import { KEYS } from '../lib/dataCache'
 import { prefetchAll } from '../lib/prefetch'
 import { backdropClose } from '../lib/backdrop'
@@ -214,7 +215,10 @@ function LayoutContent() {
         {showOnline && <OnlineModal online={online} meId={user?.id} onClose={() => setShowOnline(false)} />}
 
         <main className="container">
-          <Outlet context={outletContext} />
+          {/* Se a tela quebrar, só ela mostra o aviso; trocar de rota zera o erro */}
+          <ErrorBoundary key={pathname}>
+            <Outlet context={outletContext} />
+          </ErrorBoundary>
         </main>
       </div>
     </div>
