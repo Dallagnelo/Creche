@@ -3,6 +3,7 @@ import { ErrorBox, Spinner } from '../components/Feedback'
 import PokeDetail from '../components/pokemon/PokeDetail'
 import Pokedex from '../components/pokemon/Pokedex'
 import PokeRanking from '../components/pokemon/PokeRanking'
+import PokeBattle from '../components/pokemon/battle/PokeBattle'
 import WhoIsThat from '../components/pokemon/WhoIsThat'
 import { useAuth } from '../contexts/AuthContext'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -15,6 +16,7 @@ import '../styles/pokemon.css'
 const TABS = [
   { id: 'dex', label: 'Pokédex da turma' },
   { id: 'quiz', label: 'Quem é esse Pokémon?' },
+  { id: 'battle', label: 'Batalha' },
   { id: 'rank', label: 'Ranking' },
 ]
 
@@ -118,6 +120,11 @@ export default function PokemonPage() {
           onUsed={(update) => setQuiz((q) => (q ? { ...q, used: update(q.used) } : q))}
             />
           </section>
+      )}
+      {list && tab === 'battle' && (
+        <section className="card">
+          <PokeBattle list={list} />
+        </section>
       )}
       {tab === 'rank' && (ranking === undefined ? <Spinner /> : <PokeRanking rows={ranking} userId={user?.id} total={list?.length ?? 1025} />)}
 

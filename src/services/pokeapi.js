@@ -114,13 +114,13 @@ function writeStore(key, data) {
     // armazenamento cheio ou bloqueado: fica só na memória
   }
 }
-async function getJson(path) {
+export async function getJson(path) {
   const res = await fetch(`${API}${path}`)
   if (!res.ok) throw new Error(res.status === 404 ? 'Pokémon não encontrado.' : 'Não deu para falar com a PokéAPI agora. Tente de novo em instantes.')
   return res.json()
 }
 /** Busca uma vez e guarda (memória + navegador). Chamadas iguais ao mesmo tempo dividem a mesma busca. */
-function cached(key, loader, ttl = 0) {
+export function cached(key, loader, ttl = 0) {
   if (memory.has(key)) return memory.get(key)
   const saved = readStore(key, ttl)
   if (saved) {

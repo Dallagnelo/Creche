@@ -1,0 +1,80 @@
+/* Batalha Pokémon contra o computador */
+.pkb-pick { display: flex; flex-direction: column; gap: 0.75rem; }
+.pkb-pick-head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+.pkb-pick-head h2 { margin: 0; }
+.pkb-pick-head p { margin: 0.2rem 0 0; }
+.pkb-pick .btn { min-height: 44px; }
+
+.pkb { display: flex; flex-direction: column; gap: 0.75rem; max-width: 760px; }
+
+/* arena: o adversário em cima à direita, o jogador embaixo à esquerda, como nos jogos */
+.pkb-arena {
+  position: relative; display: grid; gap: 0.5rem; padding: 0.75rem;
+  border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--shadow);
+  background: linear-gradient(180deg, #bfe6ff 0%, #e6f6ff 45%, #a9d98a 45%, #7fc26b 100%);
+  color: #1d2433; overflow: hidden;
+}
+.pkb-side { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.pkb-side.is-mine { flex-direction: row-reverse; }
+.pkb-info {
+  flex: 0 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 0.3rem;
+  padding: 0.5rem 0.65rem; background: #fdfbf3; border: 3px solid #2c3a5c; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+.pkb-name { display: flex; justify-content: space-between; gap: 0.4rem; align-items: baseline; }
+.pkb-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkb-name small { font-weight: 700; white-space: nowrap; }
+.pkb-info .pk-type { font-size: 0.7rem; }
+.pkb-hp { display: flex; align-items: center; gap: 0.35rem; }
+.pkb-hp-label { font-family: var(--font-display); font-size: 0.55rem; color: #c27a00; }
+.pkb-hp-track { flex: 1; height: 10px; background: #3a3f4b; border: 2px solid #2c3a5c; border-radius: 6px; overflow: hidden; }
+.pkb-hp-fill { display: block; height: 100%; transition: width 0.6s ease, background-color 0.3s; }
+.pkb-hp-fill.is-ok { background: #3fcf6b; }
+.pkb-hp-fill.is-mid { background: #f5c23b; }
+.pkb-hp-fill.is-low { background: #e8453c; }
+.pkb-hp-num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pkb-sprite { flex: 0 0 auto; display: grid; place-items: center; }
+.pkb-sprite img { width: 192px; height: 192px; }
+.is-mine .pkb-sprite img { width: 216px; height: 216px; }
+.pkb-sprite.is-hit img { animation: pkb-hit 0.5s steps(2) 1; }
+.pkb-sprite.is-fainted img { transform: translateY(30px); opacity: 0; transition: transform 0.6s, opacity 0.6s; }
+@keyframes pkb-hit {
+  0%, 100% { opacity: 1; transform: none; }
+  25% { opacity: 0.2; transform: translateX(-6px); }
+  50% { opacity: 1; transform: translateX(6px); }
+  75% { opacity: 0.2; }
+}
+
+.pkb-msg {
+  margin: 0; min-height: 3.4rem; padding: 0.7rem 0.9rem; display: flex; align-items: center;
+  background: var(--surface); border: 3px solid var(--border); box-shadow: 4px 4px 0 var(--shadow);
+  font-weight: 700; font-size: 1.05rem;
+}
+
+.pkb-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.pkb-move {
+  min-height: 64px; padding: 0.5rem 0.7rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem;
+  background: var(--surface); color: var(--text); text-align: left; font: inherit; cursor: pointer;
+  border: 3px solid var(--border); border-left: 10px solid var(--type); box-shadow: 4px 4px 0 var(--shadow);
+}
+.pkb-move:hover:not(:disabled) { background: var(--surface-2); transform: translate(-1px, -1px); }
+.pkb-move:disabled { opacity: 0.5; cursor: default; }
+.pkb-move strong { overflow-wrap: anywhere; }
+.pkb-move small { color: var(--muted); font-size: 0.78rem; }
+
+.pkb-end { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pkb-end .btn, .pkb-flee { min-height: 44px; }
+.pkb-flee { align-self: flex-start; }
+
+@media (max-width: 560px) {
+  .pkb-arena { padding: 0.5rem; }
+  .pkb-info { flex-basis: 62%; padding: 0.4rem 0.5rem; font-size: 0.9rem; }
+  .pkb-sprite img { width: 104px; height: 104px; }
+  .is-mine .pkb-sprite img { width: 120px; height: 120px; }
+  .pkb-msg { font-size: 0.95rem; }
+  .pkb-moves { gap: 0.5rem; }
+  .pkb-move { min-height: 56px; padding: 0.45rem 0.55rem; }
+  .pkb-move small { font-size: 0.72rem; }
+  .pkb-cls { display: none; }
+  .pkb-end .btn { flex: 1 1 100%; }
+}
