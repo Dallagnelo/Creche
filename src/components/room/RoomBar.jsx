@@ -1,8 +1,9 @@
 import { setPreviewDay, makeScene } from './roomHelpers'
 import { HALL_THEMES, brasiliaToday, CINEMA_KEY } from '../../lib/rooms'
+import { LIGHT_OPTIONS } from './useRoomLight'
 
 /** Barra de cima da sala: nome do ambiente, botões (decorar, tela cheia, trocar de sala) e quantas pessoas há. */
-export default function RoomBar({ sceneName, isAdmin, roomKey, hallPreview, setHallPreview, applyScene, membersRef, user, goRoom, inMyRoom, myRoom, canDecorate, deco, startDecor, toggleFullscreen, fullscreen, meLook, setEditingAvatar, count }) {
+export default function RoomBar({ sceneName, isAdmin, roomKey, hallPreview, setHallPreview, applyScene, membersRef, user, goRoom, inMyRoom, myRoom, canDecorate, deco, startDecor, toggleFullscreen, fullscreen, meLook, setEditingAvatar, count, light, setLight }) {
   return (
     <div className="room-bar">
       <span className="room-title">{sceneName}</span>
@@ -23,6 +24,18 @@ export default function RoomBar({ sceneName, isAdmin, roomKey, hallPreview, setH
               {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                 <option key={day} value={day}>
                   {HALL_THEMES[day].dayName} · {HALL_THEMES[day].name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {isAdmin && (
+          <label className="room-day-pick" title="Teste só para você (admin): luz, sombras e poeirinha">
+            <span>Luz</span>
+            <select value={light} onChange={(event) => setLight(event.target.value)}>
+              {LIGHT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
                 </option>
               ))}
             </select>

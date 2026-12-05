@@ -24,6 +24,9 @@ import { useRoomControls } from './useRoomControls'
 import { useRoomCinema } from './useRoomCinema'
 import RoomChat from './RoomChat'
 import RoomBar from './RoomBar'
+import { useRoomResize } from './useRoomResize'
+import { useRoomLight } from './useRoomLight'
+import { useRoomKeys } from './useRoomKeys'
 
 /**
  * Os ambientes da turma: a sala da turma, o corredor e o quarto de cada pessoa (que ela mesma decora).
@@ -597,81 +600,15 @@ export default function RoomScene({ members = [], onlineIds = [], onSelectPerson
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meName, meAvatar, meLook, mePet])
 
-  // tamanho: ocupa a largura disponível sem passar da altura da tela; no celular rola para o lado
-  useEffect(() => {
-    const wrap = wrapRef.current
-    if (!wrap) return undefined
-    const st = stateRef.current
-    const resize = () => {
-      const scene = st.scene
-      if (!scene) return
-      const W = scene.cols * TILE
-      const H = scene.rows * TILE
-      const stage = stageRef.current
-      const width = stage ? stage.clientWidth : wrap.clientWidth - 6 // área da sala (sem as bordas e sem o catálogo)
-      const big = document.fullscreenElement === wrap || wrap.classList.contains('is-fullscreen')
-      const chrome = (wrap.querySelector('.room-bar')?.offsetHeight ?? 0) + (wrap.querySelector('.room-chat')?.offsetHeight ?? 0)
-      const maxH = big ? window.innerHeight - chrome - 40 : Math.max(360, window.innerHeight * 0.74)
-      const fullH = H + WALL_TOP // altura desenhada de verdade (com a faixa extra de parede)
-      // decorando no celular a sala fica menor, para ver quase tudo de uma vez
-      const scale = st.decorating && width < 600 ? Math.max(1.6, width / W) : width < 600 ? 2.2 : Math.max(2, Math.min(width / W, maxH / fullH))
-      st.scale = scale
-      const canvas = canvasRef.current
-      if (canvas) {
-        const cw = Math.round(W * scale)
-        const ch = Math.round(fullH * scale)
-        // só mexe no canvas se o tamanho mudou de verdade (mudar o tamanho apaga o desenho)
-        if (canvas.width !== cw || canvas.height !== ch) {
-          canvas.width = cw
-          canvas.height = ch
-          canvas.style.width = `${cw}px`
-          canvas.style.height = `${ch}px`
-          setStageH(ch)
-        }
-      }
-    }
-    st.resize = resize
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(wrap)
-    if (stageRef.current) observer.observe(stageRef.current)
-    window.addEventListener('resize', resize)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', resize)
-    }
-  }, [])
+  useRoomResize({ wrapRef, stageRef, canvasRef, stateRef, setStageH })
+  const [light, setLight] = useRoomLight({ stateRef, isAdmin })
 
   const { startDecor, handlePointer, handleDown, handleUp, handleMove, handleKey, toolbarSpot, decoAction, commit, undo, redo, saveDecor, cancelDecor } = useRoomControls({ stateRef, canvasRef, decoRef, selectPerson: (id) => selectPerson(id), setDeco, deco, stageRef, setPanel, fullscreen, toggleFullscreen, applyScene, sceneFromLayout, setSaving, setError, user, setRoomEmpty })
   // balão de fala e emotes: aparecem para todo mundo no mesmo ambiente (nada fica salvo)
   // ENTER em qualquer lugar da sala abre o chat para digitar (como nos jogos); ENTER vazio ou ESC volta a andar
   const chatInputRef = useRef(null)
   const hasKeyboard = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: fine)').matches
-  useEffect(() => {
-    if (deco) return undefined
-    const onEnter = (event) => {
-      if (event.key !== 'Enter' || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
-      if (event.target.closest?.('input, textarea, select, button, a, [contenteditable="true"], [role="dialog"]')) return
-      if (document.querySelector('[aria-modal="true"]')) return // alguma janela aberta (perfil, Pokédex...)
-      const input = chatInputRef.current
-      if (!input || !input.offsetParent) return
-      event.preventDefault()
-      input.focus()
-    }
-    window.addEventListener('keydown', onEnter)
-    return () => window.removeEventListener('keydown', onEnter)
-  }, [deco])
-  // ESC fecha o pop-up aberto da sala (TV, DJ, móveis), quando não está digitando
-  useEffect(() => {
-    if (!panel) return undefined
-    const onEsc = (event) => {
-      if (event.key !== 'Escape' || event.target.closest?.('input, textarea, select')) return
-      if (document.querySelector('[aria-modal="true"]')) return
-      setPanel(null)
-    }
-    window.addEventListener('keydown', onEsc)
-    return () => window.removeEventListener('keydown', onEsc)
-  }, [panel])
+  useRoomKeys({ deco, panel, setPanel, chatInputRef })
   const leaveChat = () => {
     chatInputRef.current?.blur()
     canvasRef.current?.focus({ preventScroll: true })
@@ -742,7 +679,7 @@ export default function RoomScene({ members = [], onlineIds = [], onSelectPerson
   return (
     <div className="room" ref={wrapRef}>
       <div className="room-frame">
-        <RoomBar sceneName={sceneName} isAdmin={isAdmin} roomKey={roomKey} hallPreview={hallPreview} setHallPreview={setHallPreview} applyScene={applyScene} membersRef={membersRef} user={user} goRoom={goRoom} inMyRoom={inMyRoom} myRoom={myRoom} canDecorate={canDecorate} deco={deco} startDecor={startDecor} toggleFullscreen={toggleFullscreen} fullscreen={fullscreen} meLook={meLook} setEditingAvatar={setEditingAvatar} count={count} />
+        <RoomBar sceneName={sceneName} isAdmin={isAdmin} roomKey={roomKey} hallPreview={hallPreview} setHallPreview={setHallPreview} applyScene={applyScene} membersRef={membersRef} user={user} goRoom={goRoom} inMyRoom={inMyRoom} myRoom={myRoom} canDecorate={canDecorate} deco={deco} startDecor={startDecor} toggleFullscreen={toggleFullscreen} fullscreen={fullscreen} meLook={meLook} setEditingAvatar={setEditingAvatar} count={count} light={light} setLight={setLight} />
         <div className={`room-body${deco ? ' is-decorating' : ''}`}>
         <div className="room-stage" ref={stageRef}>
           <div className="room-scroll">

@@ -6,6 +6,7 @@ import { DJ_LOOK } from '../../lib/roomSprites4'
 import { brasiliaToday } from '../../lib/rooms'
 import { petSpot, PETS, petSprite } from '../../lib/roomPets'
 import { buildItem, catalogEntry } from '../../lib/roomCatalog'
+import { lightAt, ambienceHour, isNightHour, furnitureShadow, personShadow, wallShade, drawAmbience } from './roomAmbience'
 import { getPreviewDay, isSleep, seatAt, Y_OFF, SPEED, isNightNow, makeScene, seatOver, isCinemaSeatItem, isLightColor } from './roomHelpers'
 
 // Desenho da sala (personagens, móveis, telão, efeitos). Chamado a cada quadro pelo RoomScene.
@@ -53,7 +54,8 @@ export function createRoomRenderer({ st, isOn, players, me, act, fx, canvasRef, 
     const moving = p.path.length > 0
     const frame = moving ? 1 + (Math.floor(p.walk * 7) % 2) : 0
     const top = py + Y_OFF + (moving && frame === 1 ? -1 : 0)
-    if (!p.pose) {
+    if (!p.pose && st.light) personShadow(ctx, px + 8, py + TILE - 1, st.light)
+    else if (!p.pose) {
       ctx.fillStyle = 'rgba(20,10,4,0.3)'
       ctx.beginPath()
       ctx.ellipse(px + 8, py + TILE - 1, 6, 2, 0, 0, Math.PI * 2)
@@ -248,13 +250,17 @@ export function createRoomRenderer({ st, isOn, players, me, act, fx, canvasRef, 
       if (st.time - (st.clockAt ?? -9) > 1) {
         st.clockAt = st.time
         clockNow = new Date()
-        st.night = isNightNow()
+        // admin conferindo a "luz nova" num horário escolhido: a noite segue esse horário
+        st.night = st.ambience && Number.isFinite(st.ambienceHour) ? isNightHour(st.ambienceHour) : isNightNow()
         // meia-noite em Brasília: a sala da turma vira a do novo dia (se o admin não estiver conferindo outro)
         if (scene.key === 'turma' && getPreviewDay() === null && scene.day !== brasiliaToday().weekday) {
           applyScene(makeScene('turma', membersRef.current, user.id, null))
         }
       }
       if (st.night) scene.furniture.forEach((item) => item.sprite === 'window' && drawNightWindow(ctx, item, st.time))
+      // luz nova (teste do admin): fica desligada no modo decorar, para ver os móveis com clareza
+      st.light = st.ambience && !decorating ? lightAt(ambienceHour(st.ambienceHour)) : null
+      if (st.light) wallShade(ctx, W)
 
       if (decorating) {
         // grade para ajudar a alinhar
@@ -286,9 +292,12 @@ export function createRoomRenderer({ st, isOn, players, me, act, fx, canvasRef, 
         ...scene.furniture.filter((item) => !item.wall && !item.floor && (!item.pet || decorating)).map((item) => ({
           depth: (item.y + item.h) * TILE,
           draw: () => {
-            const r = itemRect(item, spriteOf(item))
-            ctx.fillStyle = 'rgba(30,15,5,0.16)'
-            ctx.fillRect(r.x + 1, (item.y + item.h) * TILE - 2, r.w - 2, 3)
+            if (st.light) furnitureShadow(ctx, item, st.light)
+            else {
+              const r = itemRect(item, spriteOf(item))
+              ctx.fillStyle = 'rgba(30,15,5,0.16)'
+              ctx.fillRect(r.x + 1, (item.y + item.h) * TILE - 2, r.w - 2, 3)
+            }
             drawWithExtras(ctx, item)
           },
         })),
@@ -366,8 +375,12 @@ export function createRoomRenderer({ st, isOn, players, me, act, fx, canvasRef, 
         }
       }
 
-      // noite: a sala escurece um pouco e as luzes aparecem mais
-      if (st.night) {
+      // luz nova: mapa de luz por hora do dia, feixes das janelas e poeirinha (substitui o escurecer da noite)
+      if (st.light) {
+        const hole = st.items.yt ? scene.furniture.find((item) => item.screen?.kind === 'teletv')?.screen : null
+        drawAmbience(ctx, { st, scene, isOn, light: st.light, W, H, dt, hole })
+      } else if (st.night) {
+        // noite: a sala escurece um pouco e as luzes aparecem mais
         ctx.fillStyle = 'rgba(18,24,60,0.32)'
         ctx.fillRect(0, -WALL_TOP, W, H + WALL_TOP)
       }
