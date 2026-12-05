@@ -11,9 +11,6 @@ Regras para quem mexe no código (pessoa ou IA). Valem para tudo que for criado 
 - `src/pages/`: uma página por rota. A página só monta a tela; a lógica fica nos componentes, hooks e serviços.
 - `src/components/`: componentes. Um componente grande ganha **uma pasta própria** com as partes dele:
   - `components/room/`: a sala da Turma (`RoomScene.jsx` + barra, painel, chat, desenho, ações, controles, cinema).
-  - `components/turma2/game/`: o motor do jogo Turma 2.0 (`useGameEngine`, `drawFrame`, atividades, cinema).
-  - `components/turma2/editor/`: o editor de mapas (desenho, mouse, teclado, painel da direita, formulários).
-  - `components/turma2/hud/`: peças da interface do jogo (botões, barras, ficha, habilidades).
 - `src/services/`: tudo que fala com o Supabase ou com APIs de fora. Componentes não chamam o Supabase direto.
 - `src/lib/`: funções puras e dados (sem React). Se crescer, vira pasta (ex.: `lib/avatar/` com cabelo, rosto, roupa).
 - `src/hooks/`: hooks usados por mais de uma tela.
@@ -21,9 +18,9 @@ Regras para quem mexe no código (pessoa ou IA). Valem para tudo que for criado 
 
 ## Como dividir um componente grande
 - **Pedaço da tela (JSX)** → componente próprio no mesmo diretório, recebendo props (ex.: `RoomBar`, `RoomPanel`).
-- **Lógica com estado/efeitos** → hook `useAlgo.js` (ex.: `useRoomControls`, `useEditorPointer`). Chame o hook
+- **Lógica com estado/efeitos** → hook `useAlgo.js` (ex.: `useRoomControls`). Chame o hook
   no mesmo lugar onde o código estava, para não mudar a ordem dos hooks.
-- **Código sem React** (contas, desenho no canvas) → módulo `.js` com funções (ex.: `roomHelpers.js`, `drawFrame.js`).
+- **Código sem React** (contas, desenho no canvas) → módulo `.js` com funções (ex.: `roomHelpers.js`).
 - Loop de jogo/canvas: o desenho recebe o que precisa a cada quadro (`drawFrame({ ... })`) em vez de ler variáveis soltas.
 - Nomes: componentes em `PascalCase.jsx`, hooks em `useAlgo.js`, resto em `camelCase.js`.
 - Comentários e textos em português, explicando o porquê.

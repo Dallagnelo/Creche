@@ -33,16 +33,7 @@ const NAP_IDLE_MS = 10 * 60 * 1000 // 10 min sem mexer em nada: cochila sozinho
 const bathQueue = (list) =>
   list.filter((p) => p.away).sort((a, b) => (a.awayAt || 0) - (b.awayAt || 0) || String(a.id).localeCompare(String(b.id)))
 
-// Turma 2.0 (Cine Planeta): o boneco vem pronto do jogo (look.t2 = a folha montada do personagem, quadros de 16x32;
-// fileira 0 parado, 1 andando; colunas: direita, costas, esquerda, frente, 6 quadros cada). Corta o topo vazio para caber.
-const T2_DIR = { right: 0, up: 1, left: 2, down: 3 }
 function drawFig(ctx, look, opts) {
-  if (look?.t2) {
-    const walking = (opts.frame ?? 0) > 0
-    const col = T2_DIR[opts.dir ?? 'up'] * 6 + (walking ? opts.frame * 2 : 0)
-    ctx.drawImage(look.t2, col * 16, (walking ? 32 : 0) + 32 - AVATAR_H, 16, AVATAR_H, 0, 0, 16 * SCALE, AVATAR_H * SCALE)
-    return
-  }
   ctx.drawImage(avatarSprite(look, opts), 0, 0, 16 * SCALE, AVATAR_H * SCALE)
 }
 

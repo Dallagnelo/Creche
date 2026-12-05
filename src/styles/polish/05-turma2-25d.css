@@ -1,6 +1,0 @@
-/* Botão da visão 2.5D (teste, só admin na Enseada): botão vazio da folha com o texto por cima */
-.t2h-btn-text {
-  font-family: var(--font-body); font-size: 13px; font-weight: 900; line-height: 1; color: var(--wood-ink, #4a2c1a);
-  margin-top: -3px; pointer-events: none; text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7);
-}
-.t2h-btn.is-on .t2h-btn-text { color: #0b6b5c; }

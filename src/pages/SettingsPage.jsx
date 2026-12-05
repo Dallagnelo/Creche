@@ -238,42 +238,11 @@ export default function SettingsPage() {
           <h2 id="settings-credits">Créditos</h2>
         </div>
         <p className="muted settings-credits">
-          Mapas, móveis, bonecos, interface e fazenda da Turma (pacotes pagos de LimeZu, usados com licença):{' '}
+          Móveis e bonecos da Turma (pacote pago de LimeZu, usado com licença):{' '}
           <a href="https://limezu.itch.io/moderninteriors" target="_blank" rel="noopener noreferrer">
             Modern Interiors
           </a>
-          ,{' '}
-          <a href="https://limezu.itch.io/modernexteriors" target="_blank" rel="noopener noreferrer">
-            Modern Exteriors
-          </a>
-          ,{' '}
-          <a href="https://limezu.itch.io/modernuserinterface" target="_blank" rel="noopener noreferrer">
-            Modern User Interface
-          </a>{' '}
-          e{' '}
-          <a href="https://limezu.itch.io/modernfarm" target="_blank" rel="noopener noreferrer">
-            Modern Farm
-          </a>
           .
-        </p>
-        <p className="muted settings-credits">
-          Árvores, pedras, casas e boneco do Mapa 3D (grátis, licença CC0):{' '}
-          <a href="https://kenney.nl" target="_blank" rel="noopener noreferrer">
-            Kenney
-          </a>{' '}
-          (Nature Kit, City Builder e 3D Platformer). Aventureiros, esqueletos e masmorra do Mapa 3D (grátis, licença CC0):{' '}
-          <a href="https://kaylousberg.itch.io/kaykit-adventurers" target="_blank" rel="noopener noreferrer">
-            KayKit Adventurers
-          </a>
-          ,{' '}
-          <a href="https://kaylousberg.itch.io/kaykit-dungeon-pack" target="_blank" rel="noopener noreferrer">
-            KayKit Dungeon
-          </a>{' '}
-          e{' '}
-          <a href="https://kaylousberg.itch.io/kaykit-skeletons" target="_blank" rel="noopener noreferrer">
-            KayKit Skeletons
-          </a>
-          , de Kay Lousberg.
         </p>
       </section>
         </>
