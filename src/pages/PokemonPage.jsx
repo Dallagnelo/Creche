@@ -16,13 +16,13 @@ import '../styles/pokemon.css'
 const TABS = [
   { id: 'dex', label: 'Pokédex da turma' },
   { id: 'quiz', label: 'Quem é esse Pokémon?' },
-  { id: 'battle', label: 'Batalha' },
+  { id: 'battle', label: 'Batalha', admin: true }, // protótipo: só admin por enquanto
   { id: 'rank', label: 'Ranking' },
 ]
 
 /** Pokémon: Pokédex da turma, minijogo "Quem é esse Pokémon?" e ranking. Dados da PokéAPI. */
 export default function PokemonPage() {
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const [tab, setTab] = useState(() => {
     try {
       return sessionStorage.getItem('pokemon-tab') ?? 'dex'
@@ -80,7 +80,7 @@ export default function PokemonPage() {
       </div>
 
       <div className="pk-seg" role="group" aria-label="Seções">
-        {TABS.map((t) => {
+        {TABS.filter((t) => !t.admin || isAdmin).map((t) => {
           const off = locked && t.id === 'dex'
           return (
             <button
@@ -121,7 +121,7 @@ export default function PokemonPage() {
             />
           </section>
       )}
-      {list && tab === 'battle' && (
+      {list && tab === 'battle' && isAdmin && (
         <section className="card">
           <PokeBattle list={list} />
         </section>
